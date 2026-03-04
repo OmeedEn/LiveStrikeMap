@@ -2,6 +2,7 @@
  * Event Processing Pipeline Orchestrator for LiveStrikeMap.
  *
  * Coordinates the full event processing flow:
+ *   0. NLP extraction via Claude Haiku (Telegram/RSS events only)
  *   1. Geocode raw events (4-layer system)
  *   2. Build processed event objects
  *   3. Deduplicate against existing events in the database
@@ -16,6 +17,7 @@ import { logger } from '../lib/logger';
 import { geocode } from './geocoder';
 import { checkDuplicate, incrementCorroboration } from './deduplicator';
 import { calculateConfidence, assessTextQuality, isRecent } from './confidence';
+import { extractEventData } from './nlp-extractor';
 import type { RawEvent } from './index';
 // ---------------------------------------------------------------------------
 // Types
@@ -125,6 +127,55 @@ export async function processRawEvents(rawEvents: RawEvent[]): Promise<PipelineR
 
   for (const raw of rawEvents) {
     try {
+      // ------------------------------------------------------------------
+      // Step 0: NLP Extraction (Telegram, RSS only)
+      // ------------------------------------------------------------------
+      // Events from ACLED/FIRMS already have eventType and coordinates.
+      // Telegram and RSS events have only rawText and need Claude to
+      // extract structured data (eventType, location, description).
+      const needsNlp =
+        !raw.eventType &&
+        raw.latitude === undefined &&
+        raw.longitude === undefined &&
+        (raw.sourceType === 'telegram' || raw.sourceType === 'rss');
+
+      if (needsNlp) {
+        const textForNlp = raw.description || raw.title || '';
+        try {
+          const extracted = await extractEventData(textForNlp, raw.sourceType);
+
+          if (!extracted) {
+            // Not a conflict event or extraction failed -- skip this event
+            logger.debug('NLP extraction filtered event', {
+              sourceId: raw.sourceId,
+              reason: 'not a conflict event or extraction failed',
+            });
+            result.failed++;
+            result.errors.push(`NLP filtered: ${raw.sourceId}`);
+            continue;
+          }
+
+          // Populate the RawEvent with extracted data
+          raw.eventType = extracted.eventType;
+          raw.locationName = raw.locationName || extracted.location;
+          raw.description = extracted.description;
+          raw.rawData = {
+            ...raw.rawData,
+            nlpCountry: extracted.country,
+            nlpConfidence: extracted.confidence,
+            nlpWeaponType: extracted.weaponType,
+            nlpCasualties: extracted.casualties,
+            nlpTimestamp: extracted.timestamp,
+          };
+        } catch (nlpError) {
+          // Claude API failure should not crash the pipeline
+          logger.error('NLP extraction error, skipping enrichment', nlpError, {
+            sourceId: raw.sourceId,
+          });
+          // Continue without NLP data -- geocoder may still work from title
+        }
+      }
+
       // ------------------------------------------------------------------
       // Step 1: Geocode
       // ------------------------------------------------------------------

@@ -1,12 +1,8 @@
 /**
  * Barrel export for the event processing pipeline.
- * Handles geocoding, deduplication, confidence scoring, and database insertion.
- *
- * Stubs replaced with real implementations in Task 3.5.
- * Claude NLP extraction stub remains for Task 5.3.
+ * Handles geocoding, deduplication, confidence scoring, database insertion,
+ * and Claude NLP extraction for unstructured text sources.
  */
-
-import { logger } from '../lib/logger';
 
 // ---------------------------------------------------------------------------
 // Core types used by all pollers and the pipeline
@@ -61,11 +57,9 @@ export { processRawEvents } from './pipeline';
 export type { PipelineResult } from './pipeline';
 
 // ---------------------------------------------------------------------------
-// Stub: Claude NLP extraction (to be implemented in Task 5.3)
+// Claude NLP extraction (implemented in Task 5.3)
 // ---------------------------------------------------------------------------
 
-/** Stub: Extract structured event data from text using Claude AI */
-export async function extractWithClaude(_text: string): Promise<RawEvent | null> {
-  logger.debug('Claude extraction stub called');
-  return null;
-}
+/** Extract structured event data from text using Claude Haiku */
+export { extractEventData } from './nlp-extractor';
+export type { ExtractedEvent } from './nlp-extractor';
