@@ -10,7 +10,7 @@
 | Phase | Status | Tasks Done | Total | Notes |
 |-------|--------|------------|-------|-------|
 | 1: Project Foundation | done | 5 | 5 | All scaffolding, UI, layout, schema, seed data complete |
-| 2: Interactive Map | in progress | 4 | 5 | Leaflet map, markers, clustering, heatmap, flight paths, popups done; regression pending |
+| 2: Interactive Map | done | 5 | 5 | Leaflet map, markers, clustering, heatmap, flight paths, popups, regression passed |
 | 3: Data Pipeline Core | done | 6 | 6 | Full pipeline: 3 pollers, geocoder, dedup, confidence, pipeline orchestrator, regression passed |
 | 4: Live Feed & Real-time | done | 5 | 5 | Realtime subscription, event feed, click-to-zoom, filtering, regression passed |
 | 5: Telegram & RSS Integration | done | 4 | 4 | GramJS Telegram monitor (5 OSINT channels), RSS poller (5 feeds), Claude NLP extraction, pipeline integration, regression passed |
@@ -19,7 +19,7 @@
 | 8: Timeline Replay | pending | 0 | 4 | |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **25** | **48** | |
+| **Total** | | **26** | **48** | |
 
 ---
 
@@ -43,7 +43,7 @@
 | 2.2 | Custom Event Markers | done | master | 2026-03-04 | 8 SVG DivIcon factories per event type (starburst/diamond/triangle/shield/square/arrow/hexagon), color-coded per D32, selected/new state variants, MarkerStyles.css animations, EventMarker component with popup integration |
 | 2.3 | Marker Clustering & Heatmap | done | master | 2026-03-04 | Supercluster-based ClusterLayer with useSupercluster hook, cluster expansion on click, HeatmapLayer with leaflet.heat, configurable radius/blur/gradient |
 | 2.4 | Flight Paths & Popups | done | master | 2026-03-04 | FlightPath component with quadratic Bezier arc interpolation, animated dashed lines, missile/drone type styling, EventPopup tactical-themed popup with event details, trajectory.ts EWKT parser |
-| 2.5 | Phase 2 Regression | pending | | | |
+| 2.5 | Phase 2 Regression | done | master | 2026-03-04 | tsc clean, next build passes (9/9 pages), SSR fix (event-types.ts extracted from Leaflet-dependent MarkerIcons), all map components verified: ClusterLayer, HeatmapLayer, FlightPath, EventPopup, barrel exports correct |
 
 ### Phase 3: Data Pipeline Core
 
@@ -137,8 +137,18 @@
   - Dashboard renders with TopBar, Sidebar, BottomBar, map placeholder
 
 ### Phase 2 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all frontend source files
+  - `npm run build` -- Compiled successfully, all 9 static pages generated (/, /_not-found, /about, /analytics, /api/health, /api/summaries, /timeline)
+  - SSR safety -- MapContainer uses next/dynamic with ssr:false; TacticalMap intentionally excluded from map/index.ts barrel export
+  - ClusterLayer -- Supercluster-based clustering with useSupercluster hook, MapBoundsTracker for viewport tracking, cluster expansion on click via getClusterExpansionZoom, individual EventMarker rendering at high zoom
+  - HeatmapLayer -- leaflet.heat layer toggled by visible prop, add/remove via useEffect, confidence_score-based intensity, blue->green->yellow->orange->red gradient
+  - FlightPath -- Great-circle arc calculation (trajectory.ts), parabolic bulge proportional to distance, animated traveling dot, missile (solid red) vs drone (dashed orange) styles, trail glow effect
+  - EventPopup -- Tactical-themed popup with event type icon, confidence badge, description, location/country, timestamp (local+UTC), weapon type, casualties, source link, corroboration count, launch origin, coordinates
+  - Barrel exports -- map/index.ts exports MapContainer + MapSkeleton; markers/index.ts exports EventMarker + createEventIcon + getEventTypeLabel + EVENT_TYPE_COLORS + MarkerIconOptions type
+  - Issues found and fixed:
+    1. [Rule 1 - Bug] Feed components (EventCard, FilterBar, EventTypeIcon) imported EVENT_TYPE_COLORS/getEventTypeLabel from MarkerIcons.ts which has `import L from "leaflet"` -- this caused "window is not defined" during Next.js static page generation because leaflet accesses window at module scope. Fixed by extracting SSR-safe constants to src/lib/event-types.ts and redirecting feed imports there. MarkerIcons.ts re-exports for backward compatibility within the dynamically-loaded map tree.
 
 ### Phase 3 Regression
 - Status: passed (2026-03-04)
