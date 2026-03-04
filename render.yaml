@@ -1,0 +1,53 @@
+# Render Blueprint for LiveStrikeMap
+# https://render.com/docs/blueprint-spec
+#
+# Deploy: Connect this repo to Render, or run `render blueprint apply`
+
+services:
+  - type: web
+    name: livestrikemap-worker
+    runtime: docker
+    dockerfilePath: ./worker/Dockerfile
+    dockerContext: ./worker
+    region: oregon
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      # --- Required: Supabase ---
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # --- Required: Upstash Redis ---
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      # --- Optional: AI Processing ---
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # --- Optional: OSINT API Keys ---
+      - key: ACLED_API_KEY
+        sync: false
+      - key: ACLED_EMAIL
+        sync: false
+      - key: NASA_FIRMS_MAP_KEY
+        sync: false
+      # --- Optional: Telegram ---
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
+        sync: false
+      - key: TELEGRAM_SESSION_STRING
+        sync: false
+      # --- Optional: Web Push ---
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false

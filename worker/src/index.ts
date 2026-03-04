@@ -14,7 +14,7 @@ import { startScheduler, stopScheduler, getLastPollTimes, getJobStatuses } from 
 import { startTelegramMonitor, stopTelegramMonitor, getTelegramStatus, setEventCallback as setTelegramEventCallback } from './pollers/telegram';
 import { processRawEvents } from './processing';
 
-const PORT = parseInt(process.env.PORT || '3001', 10);
+const PORT = parseInt(process.env.PORT || '10000', 10);
 const app = express();
 
 // ---------------------------------------------------------------------------

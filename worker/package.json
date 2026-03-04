@@ -19,7 +19,8 @@
     "node-cron": "^3.0.3",
     "rss-parser": "^3.13.0",
     "telegram": "^2.26.22",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "winston": "^3.19.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",

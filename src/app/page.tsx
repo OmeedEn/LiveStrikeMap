@@ -8,6 +8,7 @@ import { SituationSummary } from "@/components/dashboard";
 import { InfraPanel } from "@/components/infrastructure";
 import ThreatLevelBanner from "@/components/alerts/ThreatLevelBanner";
 import { NotificationPrompt } from "@/components/alerts";
+import { ContentWarning } from "@/components/ui";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import { useSoundAlerts } from "@/hooks/useSoundAlerts";
@@ -140,6 +141,9 @@ function HomeContent() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
+      {/* Content warning -- shown on first visit, dismissed to localStorage */}
+      <ContentWarning />
+
       {/* Threat level banner -- appears above TopBar on HIGH/CRITICAL */}
       {showBanner && (
         <ThreatLevelBanner
@@ -169,13 +173,15 @@ function HomeContent() {
           onEventSelect={setSelectedEvent}
           heatmapVisible={heatmapActive}
           isReplayMode={timeline.isReplayMode}
-          replayCurrentTime={timeline.isReplayMode ? timeline.currentTime : undefined}
+          replayCurrentTime={
+            timeline.isReplayMode ? timeline.currentTime : undefined
+          }
         />
 
         {/* AI Situation Summary -- floating panel, bottom-left of map */}
         {!isMobile && (
           <div className="pointer-events-none absolute bottom-4 left-4 z-20 w-[380px]">
-            <div className="pointer-events-auto max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-tactical-green/20">
+            <div className="scrollbar-thin scrollbar-thumb-tactical-green/20 pointer-events-auto max-h-[50vh] overflow-y-auto">
               <SituationSummary />
             </div>
           </div>
@@ -203,7 +209,7 @@ function HomeContent() {
           />
 
           {/* Event feed -- receives filtered events */}
-          <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-tactical-green/20">
+          <div className="scrollbar-thin scrollbar-thumb-tactical-green/20 min-h-0 flex-1 overflow-y-auto">
             <EventFeed
               onEventClick={setSelectedEvent}
               selectedEventId={selectedEvent}
