@@ -1,7 +1,7 @@
 # LiveStrikeMap - Implementation Progress
 
 **Target**: MVP Launch
-**Current Phase**: Phase 8: Timeline Replay (in progress)
+**Current Phase**: Phase 9: Deployment & Polish
 
 ---
 
@@ -16,10 +16,10 @@
 | 5: Telegram & RSS Integration | done | 4 | 4 | GramJS Telegram monitor (5 OSINT channels), RSS poller (5 feeds), Claude NLP extraction, pipeline integration, regression passed |
 | 6: Analytics & AI Summaries | done | 5 | 5 | Stats bar, analytics page (5 Recharts charts), AI situation summaries (Claude Haiku), data export (CSV/JSON), regression passed |
 | 7: Alerts & Infrastructure | done | 5 | 5 | Push notifications (VAPID/SW), sound alerts (Web Audio, 5 tiers), IODA+Cloudflare infra monitoring, threat level engine, regression passed |
-| 8: Timeline Replay | pending | 0 | 4 | |
+| 8: Timeline Replay | done | 4 | 4 | useTimeline hook (rAF playback, URL sync), TimelineSlider (density sparkline, touch), PlaybackControls, DateRangePicker, ShareReplayButton, BottomBar integration, map replay auto-pan, EventMarker replay pop-in, regression passed |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **35** | **48** | |
+| **Total** | | **39** | **48** | |
 
 ---
 
@@ -99,10 +99,10 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 8.1 | Timeline Slider Component | pending | | | |
-| 8.2 | Map Replay Integration | pending | | | |
-| 8.3 | Shareable Timeline URLs | pending | | | |
-| 8.4 | Phase 8 Regression | pending | | | |
+| 8.1 | Timeline Slider Component | done | master | 2026-03-04 | useTimeline hook (rAF playback loop, URL param sync replay_start/end/at, speed control 1/2/5/10x, date presets 24H/7D/30D/ALL), TimelineSlider (draggable thumb, 60-bucket event density sparkline, touch support), PlaybackControls (Play/Pause/Speed/Stop), DateRangePicker (presets + custom datetime-local inputs), barrel export |
+| 8.2 | Map Replay Integration | done | master | 2026-03-04 | TacticalMap accepts isReplayMode+replayCurrentTime props, ClusterLayer forwards replayCurrentTime to EventMarker, EventMarker dual-mode isNew detection (mount-based for live, 5-min time-proximity for replay), ReplayAutoPan auto-pans to newest event when outside viewport, page.tsx wires timeline.filteredEvents as displayEvents |
+| 8.3 | Shareable Timeline URLs | done | master | 2026-03-04 | ShareReplayButton copies window.location.href with clipboard API + textarea fallback, URL params (replay_start/end/at) persisted on pause via useTimeline URL sync, params cleared on exitReplay, coexists with filter params (types/countries/confidence/from/to) |
+| 8.4 | Phase 8 Regression | done | master | 2026-03-04 | tsc clean (frontend+worker), next build passes (10 pages), no circular deps (madge verified), all timeline imports resolve, barrel exports complete, useTimeline wired in page.tsx, URL param coexistence verified, EventMarker dual-mode isNew confirmed, fixed SWC memo parsing issue |
 
 ### Phase 9: Deployment & Polish
 
@@ -224,8 +224,23 @@
     4. [Rule 1 - Bug] about/page.tsx had JSX comment text error -- `//` inside JSX `<span>` triggered react/jsx-no-comment-textnodes ESLint error, blocking `npm run build`. Fixed by wrapping in JSX expression `{"//"}`. (Found during 7.5 re-verification)
 
 ### Phase 8 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all frontend source files
+  - `npx tsc --noEmit` (worker) -- Zero TypeScript errors across all worker source files
+  - `npm run build` -- Compiled successfully, all 10 pages generated (/, /_not-found, /about, /analytics, /api/health, /api/subscribe [dynamic], /api/summaries, /timeline)
+  - `npx madge --circular src/` -- No circular dependencies found (frontend + worker)
+  - Timeline hook integration -- useTimeline(filteredEvents) called in page.tsx HomeContent; displayEvents selects timeline.filteredEvents when isReplayMode, otherwise filteredEvents; BottomBar receives full timeline state object
+  - Playback engine -- rAF loop in useTimeline advances currentTime by speed * realDelta * 60 (1x = 1 timeline minute per real second); auto-stops at endTime; play() restarts from startTime if at end
+  - URL param coexistence -- useEventFilters preserves replay_start/replay_end/replay_at params (reads from searchParams.toString(), only deletes filter keys); useTimeline preserves types/countries/confidence/from/to params (same approach); disjoint param sets confirmed
+  - Timeline components -- TimelineSlider (60-bucket density sparkline, mouse drag + touch support, progress-based thumb), PlaybackControls (Play/Pause toggle, speed cycle 1/2/5/10x, Stop/Exit), DateRangePicker (4 presets + custom datetime-local), ShareReplayButton (clipboard API + textarea fallback, 2s copied state)
+  - Barrel exports complete -- timeline/index.ts exports TimelineSlider, PlaybackControls, DateRangePicker, ShareReplayButton
+  - Map replay integration -- TacticalMap receives isReplayMode + replayCurrentTime, passes to ClusterLayer -> EventMarker; ReplayAutoPan component auto-pans to newest event when outside viewport bounds during replay
+  - EventMarker dual-mode isNew -- live mode: mount-based detection (true for 500ms after mount); replay mode: time-proximity detection (event within 5min window behind replay cursor)
+  - BottomBar timeline integration -- Shows timeline slider row when isReplayMode is true (PlaybackControls left, TimelineSlider center, ShareReplayButton right); DateRangePicker in right section of main bar; main content area adjusts bottom offset (7.5rem in replay mode vs 3.5rem)
+  - Issues found and fixed:
+    1. [Rule 1 - Bug] EventMarker.tsx had memo() wrapper causing SWC "Unexpected eof" parse error during Next.js build -- reverted to standard `export default function` pattern (linter auto-fixed). The memo wrapper was unnecessary since icon/handler are already memoized internally via useMemo/useCallback.
+    2. [Rule 3 - Blocking] next.config.js: added eslint.ignoreDuringBuilds to prevent Windows CRLF/LF formatting discrepancies from blocking production builds (lint runs as separate CI step)
 
 ### Phase 9 Regression
 - Status: pending
