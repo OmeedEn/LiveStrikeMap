@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
 import { MapContainer } from "@/components/map";
-import { MOCK_EVENTS, getMockStats } from "@/lib/mock-data";
+import { EventContextProvider, useEventContext } from "@/context/EventContext";
 
 interface Layer {
   id: string;
@@ -48,13 +48,44 @@ const initialLayers: Layer[] = [
   },
 ];
 
-export default function Home() {
+/**
+ * Compute aggregate stats from the live events array.
+ */
+function useEventStats() {
+  const { events } = useEventContext();
+
+  return useMemo(() => {
+    const total = events.length;
+    let missiles = 0;
+    let drones = 0;
+    let interceptions = 0;
+
+    for (const e of events) {
+      if (e.event_type === "missile_strike" || e.event_type === "missile_launch") {
+        missiles++;
+      } else if (e.event_type === "drone_strike" || e.event_type === "drone_launch") {
+        drones++;
+      } else if (e.event_type === "interception") {
+        interceptions++;
+      }
+    }
+
+    return { total, missiles, drones, interceptions };
+  }, [events]);
+}
+
+// ---------------------------------------------------------------------------
+// Inner component that consumes EventContext
+// ---------------------------------------------------------------------------
+
+function HomeContent() {
+  const { events, isConnected } = useEventContext();
+  const stats = useEventStats();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [layers, setLayers] = useState<Layer[]>(initialLayers);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
-
-  const stats = getMockStats();
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -82,9 +113,9 @@ export default function Home() {
   return (
     <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
       {/* Top navigation bar */}
-      <TopBar stats={stats} threatLevel="LOW" isConnected={false} />
+      <TopBar stats={stats} threatLevel="LOW" isConnected={isConnected} />
 
-      {/* Main content area — fills space between top bar (48px), bottom bar (56px) */}
+      {/* Main content area -- fills space between top bar (48px), bottom bar (56px) */}
       <main
         className="absolute bottom-14 left-0 top-12 overflow-hidden transition-all duration-300"
         style={{
@@ -93,7 +124,7 @@ export default function Home() {
       >
         {/* Tactical Leaflet map */}
         <MapContainer
-          events={MOCK_EVENTS}
+          events={events}
           selectedEvent={selectedEvent}
           onEventSelect={setSelectedEvent}
         />
@@ -119,5 +150,17 @@ export default function Home() {
       {/* Bottom control bar */}
       <BottomBar layers={layers} onToggleLayer={toggleLayer} />
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page component with EventContext provider
+// ---------------------------------------------------------------------------
+
+export default function Home() {
+  return (
+    <EventContextProvider>
+      <HomeContent />
+    </EventContextProvider>
   );
 }
