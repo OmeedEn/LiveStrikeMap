@@ -37,6 +37,26 @@ export const metadata: Metadata = {
     "Middle East",
     "tactical",
   ],
+  icons: {
+    icon: "/favicon.svg",
+  },
+  openGraph: {
+    title: "LiveStrikeMap - Real-Time OSINT Conflict Monitor",
+    description:
+      "Real-time OSINT conflict monitoring dashboard with tactical map visualization. Track strikes, military activity, and geopolitical developments.",
+    type: "website",
+    siteName: "LiveStrikeMap",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: "LiveStrikeMap - Real-Time OSINT Conflict Monitor",
+    description:
+      "Real-time OSINT conflict monitoring dashboard with tactical map visualization.",
+  },
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://livestrikemap.netlify.app",
+  ),
 };
 
 export default function RootLayout({
