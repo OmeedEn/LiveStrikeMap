@@ -29,7 +29,8 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 - TacticalPanel alert variant (amber) for legal disclaimers
 - ContentWarning localStorage key: livestrikemap-content-warning-dismissed
 - Footer disclaimer in normal document flow (hidden on full-screen map)
-- React.memo on EventMarker and all analytics chart components
+- React.memo reverted from EventMarker (caused SWC parse error); internal useMemo/useCallback sufficient
+- eslint.ignoreDuringBuilds: true in next.config.js (Windows CRLF safety)
 - @next/bundle-analyzer with ANALYZE=true toggle
 - Service worker: cache-first for static assets, stale-while-revalidate for API
 
@@ -50,6 +51,6 @@ None
 
 ## Session Continuity
 
-Last session: 2026-03-04T22:20Z
-Stopped at: Completed 9-4 (Performance Optimization)
+Last session: 2026-03-04T22:26Z
+Stopped at: Completed 8-4 (Phase 8 Regression)
 Resume file: None
