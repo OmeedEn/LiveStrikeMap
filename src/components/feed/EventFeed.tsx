@@ -2,13 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEventContext } from "@/context/EventContext";
+import type { ConflictEvent } from "@/types/database";
 import EventCard from "./EventCard";
+
+// Track whether a selection change originated from the feed (click) vs map
+type SelectionSource = "feed" | "external";
 
 interface EventFeedProps {
   /** Called when a user clicks an event card. */
-  onEventClick: (eventId: string) => void;
+  onEventClick: (_eventId: string) => void;
   /** Currently selected event ID (if any). */
   selectedEventId: string | null;
+  /** Pre-filtered events to display. When provided, the feed uses these instead of all events from context. */
+  filteredEvents?: ConflictEvent[];
+  /** Total unfiltered event count (for "X of Y" display in header). */
+  totalCount?: number;
 }
 
 /**
@@ -19,14 +27,65 @@ interface EventFeedProps {
 export default function EventFeed({
   onEventClick,
   selectedEventId,
+  filteredEvents,
+  totalCount,
 }: EventFeedProps) {
-  const { events, newEvent, clearNewEvent } = useEventContext();
+  const { events: allEvents, newEvent, clearNewEvent } = useEventContext();
+
+  // Use filtered events when provided, otherwise fall back to all events from context
+  const events = filteredEvents ?? allEvents;
+  const total = totalCount ?? allEvents.length;
+  const isFiltering = events.length !== total;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const selectionSourceRef = useRef<SelectionSource>("external");
   const [autoScroll, setAutoScroll] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
   const [newEventId, setNewEventId] = useState<string | null>(null);
   const prevEventCountRef = useRef(events.length);
+
+  // Register a card ref for scroll-to-card functionality
+  const registerCardRef = useCallback(
+    (id: string, el: HTMLButtonElement | null) => {
+      if (el) {
+        cardRefs.current.set(id, el);
+      } else {
+        cardRefs.current.delete(id);
+      }
+    },
+    []
+  );
+
+  // When selectedEventId changes from an external source (map click),
+  // scroll the feed to show that card
+  useEffect(() => {
+    if (!selectedEventId) return;
+    if (selectionSourceRef.current === "feed") {
+      // Reset for next time -- don't scroll when the feed itself triggered it
+      selectionSourceRef.current = "external";
+      return;
+    }
+
+    // Scroll to the card with a small delay to allow rendering
+    const timer = setTimeout(() => {
+      const cardEl = cardRefs.current.get(selectedEventId);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [selectedEventId]);
+
+  // Wrap the original onEventClick to track selection source
+  const handleEventClick = useCallback(
+    (eventId: string) => {
+      selectionSourceRef.current = "feed";
+      onEventClick(eventId);
+    },
+    [onEventClick]
+  );
 
   // Sort events newest first by event_timestamp
   const sortedEvents = [...events].sort(
@@ -105,7 +164,17 @@ export default function EventFeed({
       {/* Feed controls header */}
       <div className="flex items-center justify-between border-b border-tactical-border/40 px-3 py-2">
         <span className="font-jetbrains text-[10px] text-tactical-muted">
-          {events.length} EVENT{events.length !== 1 ? "S" : ""}
+          {isFiltering ? (
+            <>
+              <span className="text-tactical-green">{events.length}</span>
+              <span className="text-tactical-muted/60">/{total}</span>
+              {" "}EVENT{events.length !== 1 ? "S" : ""}
+            </>
+          ) : (
+            <>
+              {events.length} EVENT{events.length !== 1 ? "S" : ""}
+            </>
+          )}
         </span>
         <button
           type="button"
@@ -160,12 +229,25 @@ export default function EventFeed({
         {sortedEvents.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="mb-3 h-8 w-8 rounded-full border border-tactical-green/20 bg-tactical-bg-card" />
-            <p className="font-rajdhani text-sm font-medium text-tactical-muted">
-              No events yet
-            </p>
-            <p className="mt-1 font-jetbrains text-[10px] text-tactical-muted/60">
-              AWAITING DATA FEED
-            </p>
+            {isFiltering ? (
+              <>
+                <p className="font-rajdhani text-sm font-medium text-tactical-muted">
+                  No matching events
+                </p>
+                <p className="mt-1 font-jetbrains text-[10px] text-tactical-muted/60">
+                  ADJUST FILTERS TO SEE RESULTS
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-rajdhani text-sm font-medium text-tactical-muted">
+                  No events yet
+                </p>
+                <p className="mt-1 font-jetbrains text-[10px] text-tactical-muted/60">
+                  AWAITING DATA FEED
+                </p>
+              </>
+            )}
           </div>
         ) : (
           sortedEvents.map((event) => (
@@ -174,7 +256,8 @@ export default function EventFeed({
               event={event}
               isSelected={selectedEventId === event.id}
               isNew={newEventId === event.id}
-              onClick={onEventClick}
+              onClick={handleEventClick}
+              onRefReady={registerCardRef}
             />
           ))
         )}

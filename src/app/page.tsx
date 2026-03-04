@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useState, useCallback, useEffect, useMemo } from "react";
 import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
 import { MapContainer } from "@/components/map";
-import { EventFeed } from "@/components/feed";
+import { EventFeed, FilterBar } from "@/components/feed";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
+import { useEventFilters } from "@/hooks/useEventFilters";
 
 interface Layer {
   id: string;
@@ -89,6 +90,20 @@ function HomeContent() {
   const { events, isConnected } = useEventContext();
   const stats = useEventStats();
 
+  // ---------------------------------------------------------------------------
+  // Event filtering -- applies to BOTH map markers AND feed simultaneously
+  // ---------------------------------------------------------------------------
+  const {
+    filters,
+    filteredEvents,
+    toggleType,
+    toggleCountry,
+    setMinConfidence,
+    setDatePreset,
+    clearAll,
+    activeFilterCount,
+  } = useEventFilters(events);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [layers, setLayers] = useState<Layer[]>(initialLayers);
   const [isMobile, setIsMobile] = useState(false);
@@ -134,25 +149,45 @@ function HomeContent() {
           right: sidebarOpen && !isMobile ? "380px" : "0px",
         }}
       >
-        {/* Tactical Leaflet map */}
+        {/* Tactical Leaflet map -- receives filtered events */}
         <MapContainer
-          events={events}
+          events={filteredEvents}
           selectedEvent={selectedEvent}
           onEventSelect={setSelectedEvent}
           heatmapVisible={heatmapActive}
         />
       </main>
 
-      {/* Right sidebar for event feed */}
+      {/* Right sidebar: FilterBar + EventFeed */}
       <Sidebar
         isOpen={sidebarOpen}
         onToggle={toggleSidebar}
-        eventCount={events.length}
+        eventCount={filteredEvents.length}
       >
-        <EventFeed
-          onEventClick={setSelectedEvent}
-          selectedEventId={selectedEvent}
-        />
+        <div className="flex h-full flex-col">
+          {/* Filter controls */}
+          <FilterBar
+            filters={filters}
+            activeFilterCount={activeFilterCount}
+            filteredCount={filteredEvents.length}
+            totalCount={events.length}
+            onToggleType={toggleType}
+            onToggleCountry={toggleCountry}
+            onSetMinConfidence={setMinConfidence}
+            onSetDatePreset={setDatePreset}
+            onClearAll={clearAll}
+          />
+
+          {/* Event feed -- receives filtered events */}
+          <div className="min-h-0 flex-1">
+            <EventFeed
+              onEventClick={setSelectedEvent}
+              selectedEventId={selectedEvent}
+              filteredEvents={filteredEvents}
+              totalCount={events.length}
+            />
+          </div>
+        </div>
       </Sidebar>
 
       {/* Mobile overlay backdrop */}
@@ -176,7 +211,9 @@ function HomeContent() {
 export default function Home() {
   return (
     <EventContextProvider>
-      <HomeContent />
+      <Suspense fallback={null}>
+        <HomeContent />
+      </Suspense>
     </EventContextProvider>
   );
 }
