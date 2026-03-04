@@ -5,8 +5,10 @@ import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
 import { MapContainer } from "@/components/map";
 import { EventFeed, FilterBar } from "@/components/feed";
 import { SituationSummary } from "@/components/dashboard";
+import { InfraPanel } from "@/components/infrastructure";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
 import { useEventFilters } from "@/hooks/useEventFilters";
+import { useSoundAlerts } from "@/hooks/useSoundAlerts";
 
 interface Layer {
   id: string;
@@ -56,7 +58,12 @@ const initialLayers: Layer[] = [
 // ---------------------------------------------------------------------------
 
 function HomeContent() {
-  const { events, isConnected } = useEventContext();
+  const { events, newEvent, isConnected } = useEventContext();
+
+  // ---------------------------------------------------------------------------
+  // Sound alerts -- watches for new events and plays severity-appropriate sounds
+  // ---------------------------------------------------------------------------
+  const soundAlerts = useSoundAlerts(newEvent);
 
   // ---------------------------------------------------------------------------
   // Event filtering -- applies to BOTH map markers AND feed simultaneously
@@ -108,7 +115,7 @@ function HomeContent() {
   return (
     <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
       {/* Top navigation bar */}
-      <TopBar isConnected={isConnected} />
+      <TopBar isConnected={isConnected} soundAlerts={soundAlerts} />
 
       {/* Main content area -- fills space between top bar (48px), bottom bar (56px) */}
       <main
@@ -156,13 +163,18 @@ function HomeContent() {
           />
 
           {/* Event feed -- receives filtered events */}
-          <div className="min-h-0 flex-1">
+          <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-tactical-green/20">
             <EventFeed
               onEventClick={setSelectedEvent}
               selectedEventId={selectedEvent}
               filteredEvents={filteredEvents}
               totalCount={events.length}
             />
+
+            {/* Infrastructure connectivity status */}
+            <div className="border-t border-tactical-green/10 p-2">
+              <InfraPanel />
+            </div>
           </div>
         </div>
       </Sidebar>

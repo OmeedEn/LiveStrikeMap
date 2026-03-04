@@ -1,7 +1,7 @@
 # LiveStrikeMap - Implementation Progress
 
 **Target**: MVP Launch
-**Current Phase**: Phase 6: Analytics & AI Summaries (in progress)
+**Current Phase**: Phase 7: Alerts & Infrastructure (pending)
 
 ---
 
@@ -14,12 +14,12 @@
 | 3: Data Pipeline Core | done | 6 | 6 | Full pipeline: 3 pollers, geocoder, dedup, confidence, pipeline orchestrator, regression passed |
 | 4: Live Feed & Real-time | done | 5 | 5 | Realtime subscription, event feed, click-to-zoom, filtering, regression passed |
 | 5: Telegram & RSS Integration | done | 4 | 4 | GramJS Telegram monitor (5 OSINT channels), RSS poller (5 feeds), Claude NLP extraction, pipeline integration, regression passed |
-| 6: Analytics & AI Summaries | in progress | 1 | 5 | Stats bar with animated counters done |
+| 6: Analytics & AI Summaries | done | 5 | 5 | Stats bar, analytics page (5 Recharts charts), AI situation summaries (Claude Haiku), data export (CSV/JSON), regression passed |
 | 7: Alerts & Infrastructure | pending | 0 | 5 | |
 | 8: Timeline Replay | pending | 0 | 4 | |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **26** | **48** | |
+| **Total** | | **30** | **48** | |
 
 ---
 
@@ -80,10 +80,10 @@
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
 | 6.1 | Stats Bar (Top Bar Live Stats) | done | master | 2026-03-04 | useEventStats hook (24h rolling stats, 1hr threat level), StatsBar component (animated counters: Total/Missiles/Drones/Intercept), AnimatedCounter with spring animation, TopBar refactored to use useEventStats internally, threat badge (LOW/MED/HIGH/CRIT) with events/hr |
-| 6.2 | Analytics Page Charts | pending | | | |
-| 6.3 | AI Situation Summaries | pending | | | |
-| 6.4 | Data Export | pending | | | |
-| 6.5 | Phase 6 Regression | pending | | | |
+| 6.2 | Analytics Page Charts | done | master | 2026-03-04 | /analytics page with 5 Recharts charts (StrikeTimeline AreaChart, EventTypeDistribution PieChart, RegionalBreakdown horizontal BarChart, WeaponBreakdown BarChart, SourceReliability table), analytics-queries.ts data aggregation from mock events, TimeRange toggle (24H/7D/30D/ALL), all Recharts components dynamically imported with ssr:false, ChartSkeleton loading states, TacticalPanel wrappers |
+| 6.3 | AI Situation Summaries | done | master | 2026-03-04 | Worker job (situation-summary.ts) fetches last hour events from Supabase, calls Claude Haiku for structured OSINT analysis (threat level, key developments, escalation indicators), summary-prompt.ts system prompt + user prompt builder, SituationSummary dashboard component with auto-refresh, /api/summaries route with mock fallback, ThreatBadge integration, floating panel on map page |
+| 6.4 | Data Export | done | master | 2026-03-04 | ExportButton dropdown component (CSV/JSON), export.ts utility (RFC 4180 CSV escaping, pretty-printed JSON, Blob download trigger), buildFilterSummary for filter-aware filenames (livestrikemap-export-{date}-{filter}.{ext}), integrated into analytics page header with event count badge |
+| 6.5 | Phase 6 Regression | done | master | 2026-03-04 | tsc clean (frontend+worker), next build passes (9/9 pages), no circular deps (madge verified), Recharts SSR-safe (4 dynamic imports), analytics barrel exports all 6 components, API route /api/summaries works with mock fallback, worker job registered hourly, export utility generates valid CSV/JSON, no issues found |
 
 ### Phase 7: Alerts & Infrastructure
 
@@ -188,8 +188,20 @@
   - No issues found -- Phase 5 code is structurally correct and type-safe
 
 ### Phase 6 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all frontend source files
+  - `npx tsc --noEmit` (worker) -- Zero TypeScript errors across all worker source files
+  - `npm run build` -- Compiled successfully, all 9 static pages generated (/, /_not-found, /about, /analytics, /api/health, /api/summaries, /timeline)
+  - `npx madge --circular src/` -- No circular dependencies found (frontend + worker)
+  - Analytics page architecture -- 4 Recharts charts (StrikeTimeline, RegionalBreakdown, EventTypeDistribution, WeaponBreakdown) all use next/dynamic with ssr:false for SSR safety; SourceReliability uses plain HTML table (no Recharts, no dynamic import needed)
+  - Analytics data flow -- analytics-queries.ts provides 5 query functions (getTimelineData, getRegionalData, getEventTypeData, getWeaponData, getSourceData) all accepting TimeRange, filtering from MOCK_EVENTS; ready for Supabase swap
+  - Barrel exports -- analytics/index.ts exports all 6 components (5 charts + ExportButton); stats/index.ts exports StatsBar + AnimatedCounter
+  - AI Situation Summaries -- worker/src/jobs/situation-summary.ts fetches last hour events, calls Claude Haiku with structured prompt, validates JSON response, inserts into situation_summaries table; registered in scheduler.ts at '0 * * * *' (hourly)
+  - Summary API route -- /api/summaries returns latest summary from Supabase with mock fallback when not configured; SituationSummary component fetches from this route with hourly auto-refresh
+  - Data Export -- export.ts provides exportToCSV (RFC 4180 escaping) and exportToJSON (pretty-printed), filter-aware filenames (livestrikemap-export-{date}-{summary}.{ext}); ExportButton dropdown integrated in analytics page header
+  - StatsBar integration -- useEventStats hook computes 24h rolling stats + 1hr threat level from EventContext; StatsBar renders animated counters (Total/Missiles/Drones/Intercept); TopBar integrates threat badge
+  - No issues found -- Phase 6 code is structurally correct and type-safe
 
 ### Phase 7 Regression
 - Status: pending
