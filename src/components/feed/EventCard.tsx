@@ -2,8 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import type { ConflictEvent } from "@/types/database";
-import { EVENT_TYPE_COLORS } from "@/components/map/markers/MarkerIcons";
-import { getEventTypeLabel } from "@/components/map/markers/MarkerIcons";
+import { EVENT_TYPE_COLORS, getEventTypeLabel } from "@/lib/event-types";
 import { formatRelativeTime } from "@/utils/formatters";
 import EventTypeIcon from "./EventTypeIcon";
 import ConfidenceBadge from "./ConfidenceBadge";
@@ -13,6 +12,8 @@ interface EventCardProps {
   isSelected: boolean;
   isNew: boolean;
   onClick: (_eventId: string) => void;
+  /** Callback to register/unregister the card DOM element for scroll-to-card. */
+  onRefReady?: (_id: string, _el: HTMLButtonElement | null) => void;
 }
 
 /**
@@ -33,10 +34,23 @@ const EventCard = memo(function EventCard({
   isSelected,
   isNew,
   onClick,
+  onRefReady,
 }: EventCardProps) {
   const borderColor = EVENT_TYPE_COLORS[event.event_type];
   const [hasAnimated, setHasAnimated] = useState(!isNew);
   const cardRef = useRef<HTMLButtonElement>(null);
+
+  // Register/unregister this card's DOM element with the parent feed
+  useEffect(() => {
+    if (onRefReady && cardRef.current) {
+      onRefReady(event.id, cardRef.current);
+    }
+    return () => {
+      if (onRefReady) {
+        onRefReady(event.id, null);
+      }
+    };
+  }, [event.id, onRefReady]);
 
   // Remove the "new" animation class after it plays once
   useEffect(() => {

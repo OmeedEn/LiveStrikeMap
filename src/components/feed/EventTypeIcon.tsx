@@ -1,7 +1,7 @@
 "use client";
 
 import type { EventType } from "@/types/database";
-import { EVENT_TYPE_COLORS } from "@/components/map/markers/MarkerIcons";
+import { EVENT_TYPE_COLORS } from "@/lib/event-types";
 
 interface EventTypeIconProps {
   eventType: EventType;

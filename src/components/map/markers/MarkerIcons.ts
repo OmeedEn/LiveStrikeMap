@@ -1,24 +1,17 @@
 // LiveStrikeMap - Custom DivIcon factories for each event type.
 // Each icon is an HTML div with inline SVG, color-coded per event type.
 // Uses L.DivIcon so we can embed CSS animations directly.
+//
+// NOTE: This file imports Leaflet (requires `window`) and MUST only be
+// loaded client-side via next/dynamic ssr:false.  SSR-safe constants
+// (EVENT_TYPE_COLORS, getEventTypeLabel) live in @/lib/event-types.ts.
 
 import L from "leaflet";
 import type { EventType } from "@/types/database";
 
-// ---------------------------------------------------------------------------
-// Color mapping (matches DISCOVERY.md D32)
-// ---------------------------------------------------------------------------
-
-export const EVENT_TYPE_COLORS: Record<EventType, string> = {
-  missile_strike: "#ef4444",
-  drone_strike: "#f97316",
-  missile_launch: "#eab308",
-  drone_launch: "#3b82f6",
-  interception: "#22c55e",
-  military_base: "#6b7280",
-  troop_movement: "#a855f7",
-  infrastructure_hit: "#06b6d4",
-};
+// Re-export SSR-safe constants so existing in-map imports keep working.
+export { EVENT_TYPE_COLORS, getEventTypeLabel } from "@/lib/event-types";
+import { EVENT_TYPE_COLORS } from "@/lib/event-types";
 
 // ---------------------------------------------------------------------------
 // SVG shape generators (viewBox 0 0 24 24, stroke-based for clarity at all zooms)
@@ -152,19 +145,4 @@ export function createEventIcon(options: MarkerIconOptions): L.DivIcon {
   });
 }
 
-/**
- * Returns a human-readable label for the event type (for tooltips / accessibility).
- */
-export function getEventTypeLabel(eventType: EventType): string {
-  const labels: Record<EventType, string> = {
-    missile_strike: "Missile Strike",
-    drone_strike: "Drone Strike",
-    missile_launch: "Missile Launch",
-    drone_launch: "Drone Launch",
-    interception: "Interception",
-    military_base: "Military Base",
-    troop_movement: "Troop Movement",
-    infrastructure_hit: "Infrastructure Hit",
-  };
-  return labels[eventType];
-}
+// getEventTypeLabel is re-exported from @/lib/event-types (see line 13).
