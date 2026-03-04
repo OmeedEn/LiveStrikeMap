@@ -1,0 +1,176 @@
+/* ==========================================================================
+   LiveStrikeMap - Event Marker Animations & Styles
+   Hardware-accelerated CSS animations for tactical map markers.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   Base marker container
+   --------------------------------------------------------------------------- */
+
+.lsm-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+/* ---------------------------------------------------------------------------
+   Fade-in + scale animation for new markers appearing
+   --------------------------------------------------------------------------- */
+
+@keyframes lsm-marker-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lsm-marker-enter {
+  animation: lsm-marker-enter 0.4s ease-out forwards;
+}
+
+/* ---------------------------------------------------------------------------
+   Pulse animation for missile_strike markers (expanding red ring)
+   --------------------------------------------------------------------------- */
+
+@keyframes lsm-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.lsm-marker--missile_strike::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #ef4444;
+  transform: translate(-50%, -50%) scale(1);
+  animation: lsm-pulse-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Expanding ring animation for interception markers (green circle)
+   --------------------------------------------------------------------------- */
+
+@keyframes lsm-intercept-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+.lsm-marker--interception::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #22c55e;
+  transform: translate(-50%, -50%) scale(1);
+  animation: lsm-intercept-ring 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Selected marker glow effect
+   --------------------------------------------------------------------------- */
+
+@keyframes lsm-selected-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 12px currentColor);
+  }
+  50% {
+    filter: drop-shadow(0 0 10px currentColor)
+      drop-shadow(0 0 20px currentColor);
+  }
+}
+
+.lsm-marker--selected {
+  z-index: 1000 !important;
+  animation: lsm-selected-glow 1.5s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Type-specific glow colors for selected state
+   --------------------------------------------------------------------------- */
+
+.lsm-marker--missile_strike.lsm-marker--selected {
+  color: #ef4444;
+}
+
+.lsm-marker--drone_strike.lsm-marker--selected {
+  color: #f97316;
+}
+
+.lsm-marker--missile_launch.lsm-marker--selected {
+  color: #eab308;
+}
+
+.lsm-marker--drone_launch.lsm-marker--selected {
+  color: #3b82f6;
+}
+
+.lsm-marker--interception.lsm-marker--selected {
+  color: #22c55e;
+}
+
+.lsm-marker--military_base.lsm-marker--selected {
+  color: #6b7280;
+}
+
+.lsm-marker--troop_movement.lsm-marker--selected {
+  color: #a855f7;
+}
+
+.lsm-marker--infrastructure_hit.lsm-marker--selected {
+  color: #06b6d4;
+}
+
+/* ---------------------------------------------------------------------------
+   Hover lift effect
+   --------------------------------------------------------------------------- */
+
+.lsm-marker:hover {
+  transform: scale(1.15);
+  filter: brightness(1.2);
+}
+
+/* ---------------------------------------------------------------------------
+   Ensure Leaflet DivIcon containers don't clip animations
+   --------------------------------------------------------------------------- */
+
+.leaflet-marker-icon.lsm-marker-icon {
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+}

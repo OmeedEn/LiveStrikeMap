@@ -11,7 +11,8 @@ dotenv.config();
 import express from 'express';
 import { logger } from './lib/logger';
 import { startScheduler, stopScheduler, getLastPollTimes, getJobStatuses } from './scheduler';
-import { startTelegramMonitor, stopTelegramMonitor, getTelegramStatus } from './pollers/telegram';
+import { startTelegramMonitor, stopTelegramMonitor, getTelegramStatus, setEventCallback as setTelegramEventCallback } from './pollers/telegram';
+import { processRawEvents } from './processing';
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const app = express();
@@ -123,6 +124,16 @@ async function main(): Promise<void> {
 
   // Start cron scheduler
   startScheduler();
+
+  // Wire Telegram events to the processing pipeline before starting monitor
+  setTelegramEventCallback(async (events) => {
+    const result = await processRawEvents(events);
+    logger.info('Telegram events processed', {
+      inserted: result.inserted,
+      duplicates: result.duplicates,
+      failed: result.failed,
+    });
+  });
 
   // Start Telegram real-time monitor (non-blocking, logs errors internally)
   startTelegramMonitor().catch((error) => {

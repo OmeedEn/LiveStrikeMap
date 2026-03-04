@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { ConflictEvent } from "@/types/database";
+import { EventMarker } from "./markers";
+import "./markers/MarkerStyles.css";
 
 // ---------------------------------------------------------------------------
 // Leaflet dark-theme style overrides (injected via useEffect on mount)
@@ -159,10 +161,9 @@ interface TacticalMapProps {
 // ---------------------------------------------------------------------------
 
 export default function TacticalMap({
-  // Props will be used when markers are implemented in a future task
-  events: _events,
-  selectedEvent: _selectedEvent,
-  onEventSelect: _onEventSelect,
+  events,
+  selectedEvent,
+  onEventSelect,
 }: TacticalMapProps) {
   return (
     <>
@@ -189,7 +190,15 @@ export default function TacticalMap({
         {/* Ensure proper sizing in dynamic layouts */}
         <InvalidateSize />
 
-        {/* Event markers will be added in a future task */}
+        {/* Event markers */}
+        {events.map((event) => (
+          <EventMarker
+            key={event.id}
+            event={event}
+            isSelected={selectedEvent === event.id}
+            onClick={onEventSelect}
+          />
+        ))}
       </MapContainer>
     </>
   );
