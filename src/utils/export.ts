@@ -38,7 +38,12 @@ function escapeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
 
   const str = String(value);
-  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+  if (
+    str.includes(",") ||
+    str.includes('"') ||
+    str.includes("\n") ||
+    str.includes("\r")
+  ) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -51,7 +56,7 @@ function eventsToCSV(events: ConflictEvent[]): string {
   const header = CSV_COLUMNS.join(",");
 
   const rows = events.map((event) =>
-    CSV_COLUMNS.map((col: CsvColumn) => escapeCsvCell(event[col])).join(","),
+    CSV_COLUMNS.map((col: CsvColumn) => escapeCsvCell(event[col])).join(",")
   );
 
   return [header, ...rows].join("\n");
@@ -64,7 +69,11 @@ function eventsToCSV(events: ConflictEvent[]): string {
 /**
  * Trigger a file download in the browser using a Blob URL.
  */
-function downloadBlob(content: string, filename: string, mimeType: string): void {
+function downloadBlob(
+  content: string,
+  filename: string,
+  mimeType: string
+): void {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
 

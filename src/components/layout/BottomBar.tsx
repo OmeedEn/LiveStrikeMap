@@ -198,7 +198,11 @@ export default function BottomBar({
         {/* Left: Layer toggles -- horizontally scrollable on mobile */}
         <div className="scrollbar-none flex flex-1 items-center gap-1.5 overflow-x-auto">
           {layers.map((layer) => (
-            <LayerButton key={layer.id} layer={layer} onToggle={onToggleLayer} />
+            <LayerButton
+              key={layer.id}
+              layer={layer}
+              onToggle={onToggleLayer}
+            />
           ))}
 
           {/* Heatmap toggle */}

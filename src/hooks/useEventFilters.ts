@@ -31,6 +31,7 @@ const DEFAULT_FILTERS: EventFilters = {
 // URL param helpers
 // ---------------------------------------------------------------------------
 
+// eslint-disable-next-line no-unused-vars
 function filtersToParams(filters: EventFilters): URLSearchParams {
   const params = new URLSearchParams();
 
@@ -109,10 +110,7 @@ export function filterEvents(
 ): ConflictEvent[] {
   return events.filter((event) => {
     // Type filter
-    if (
-      filters.types.length > 0 &&
-      !filters.types.includes(event.event_type)
-    ) {
+    if (filters.types.length > 0 && !filters.types.includes(event.event_type)) {
       return false;
     }
 
@@ -138,8 +136,7 @@ export function filterEvents(
     }
     if (filters.dateRange[1]) {
       // End of day for the "to" date
-      const endOfDay =
-        filters.dateRange[1].getTime() + 24 * 60 * 60 * 1000 - 1;
+      const endOfDay = filters.dateRange[1].getTime() + 24 * 60 * 60 * 1000 - 1;
       if (eventTime > endOfDay) {
         return false;
       }
@@ -266,31 +263,25 @@ export function useEventFilters(
     }));
   }, []);
 
-  const setDateRange = useCallback(
-    (range: [Date | null, Date | null]) => {
-      setFilters((prev) => ({ ...prev, dateRange: range }));
-    },
-    []
-  );
+  const setDateRange = useCallback((range: [Date | null, Date | null]) => {
+    setFilters((prev) => ({ ...prev, dateRange: range }));
+  }, []);
 
-  const setDatePreset = useCallback(
-    (preset: "24h" | "7d" | "30d" | "all") => {
-      if (preset === "all") {
-        setFilters((prev) => ({ ...prev, dateRange: [null, null] }));
-        return;
-      }
-      const now = new Date();
-      const ms =
-        preset === "24h"
-          ? 24 * 60 * 60 * 1000
-          : preset === "7d"
-            ? 7 * 24 * 60 * 60 * 1000
-            : 30 * 24 * 60 * 60 * 1000;
-      const start = new Date(now.getTime() - ms);
-      setFilters((prev) => ({ ...prev, dateRange: [start, null] }));
-    },
-    []
-  );
+  const setDatePreset = useCallback((preset: "24h" | "7d" | "30d" | "all") => {
+    if (preset === "all") {
+      setFilters((prev) => ({ ...prev, dateRange: [null, null] }));
+      return;
+    }
+    const now = new Date();
+    const ms =
+      preset === "24h"
+        ? 24 * 60 * 60 * 1000
+        : preset === "7d"
+          ? 7 * 24 * 60 * 60 * 1000
+          : 30 * 24 * 60 * 60 * 1000;
+    const start = new Date(now.getTime() - ms);
+    setFilters((prev) => ({ ...prev, dateRange: [start, null] }));
+  }, []);
 
   const clearAll = useCallback(() => {
     setFilters({ ...DEFAULT_FILTERS });

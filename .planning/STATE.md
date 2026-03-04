@@ -1,18 +1,20 @@
-# LiveStrikeMap — State
+# LiveStrikeMap -- State
 
 ## Current Position
 
-Phase: Not started
-Plan: —
-Status: Ready to execute
-Last activity: 2026-03-04 — Milestone v1.0 initialized, all planning complete
+Phase: 9 (Polish & Production Readiness)
+Plan: 3 of 5 (About Page & Disclaimers)
+Status: In progress
+Last activity: 2026-03-04 - Completed 9-3-PLAN (About Page & Disclaimers)
+
+Progress: [phases 1-8 + 9.1-9.3 complete]
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-03-04)
 
 **Core value:** Real-time conflict events visualized on an interactive tactical map with live OSINT data
-**Current focus:** Phase 1 — Project Foundation
+**Current focus:** Phase 9 -- Polish & Production Readiness
 
 ## Accumulated Context
 
@@ -24,18 +26,27 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 - Render Web Service with UptimeRobot keep-alive
 - Netlify for frontend hosting
 - Radar/military tactical UI theme
+- TacticalPanel alert variant (amber) for legal disclaimers
+- ContentWarning localStorage key: livestrikemap-content-warning-dismissed
+- Footer disclaimer in normal document flow (hidden on full-screen map)
 
 ### Research Completed
 - 6 research files in `.claude/orchestration-livestrikemap/research/`
 - OSINT sources: 15 sources documented, $0/mo minimum viable
-- Map/Frontend: 2,435 lines — Supercluster, leaflet.motion, tactical CSS
-- Data Pipeline: 2,738 lines — PostGIS schema, dedup, confidence scoring
-- Analytics/Deploy: 2,723 lines — Recharts, Web Push, Netlify/Render
-- Implementation: 2,567 lines — Render setup, GDELT/ACLED/FIRMS integration
-- Testing/UI: 3,064 lines — Tactical components, Vitest, Playwright, seed data
+- Map/Frontend: 2,435 lines -- Supercluster, leaflet.motion, tactical CSS
+- Data Pipeline: 2,738 lines -- PostGIS schema, dedup, confidence scoring
+- Analytics/Deploy: 2,723 lines -- Recharts, Web Push, Netlify/Render
+- Implementation: 2,567 lines -- Render setup, GDELT/ACLED/FIRMS integration
+- Testing/UI: 3,064 lines -- Tactical components, Vitest, Playwright, seed data
 
 ### Blockers
 None
 
 ### Pending Todos
 None
+
+## Session Continuity
+
+Last session: 2026-03-04T21:58Z
+Stopped at: Completed 9-3-PLAN (About Page & Disclaimers)
+Resume file: None

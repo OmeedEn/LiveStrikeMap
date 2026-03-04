@@ -93,7 +93,7 @@
 | 7.2 | Sound Alert System | done | master | 2026-03-04 | TacticalSoundGenerator class (Web Audio API, 5 severity tiers: critical siren, high ascending beep, medium double tone, low chime, info tick), 10s cooldown per tier, useSoundAlerts hook (event classification, confidence promotion/demotion, localStorage persistence), SoundSettings panel (toggle, volume slider, min severity selector, test buttons), TopBar sound toggle integration |
 | 7.3 | Infrastructure Monitoring | done | master | 2026-03-04 | IODA poller (internet connectivity for IR/IL/YE, BGP/merit-nt/active data sources, traffic percentage to status mapping), Cloudflare Radar poller (outage annotations, severity mapping, graceful API key fallback), storeInfraStatus/storeCloudflareStatus DB upsert, ConnectivityStatus component (flag emoji, status dot with pulse, traffic %), InfraPanel (Supabase fetch with mock fallback, 5min auto-refresh, TacticalPanel alert variant), pollers/index.ts exports, jobs registered at */5 cron |
 | 7.4 | Threat Level Engine | done | master | 2026-03-04 | useThreatLevel hook (delegates computation to useEventStats, escalation detection via THREAT_RANK comparison, de-escalation tracking, dismiss-aware banner), ThreatLevelBanner component (CRITICAL: flashing red CSS animation, HIGH: orange gradient, events/hr counter, escalation message, dismissable), integrated into page.tsx above TopBar, sound trigger on escalation |
-| 7.5 | Phase 7 Regression | done | master | 2026-03-04 | tsc clean (frontend+worker), next build passes (10 pages including /api/subscribe dynamic), no circular deps (madge verified), fixed: missing alerts/index.ts barrel export, all Phase 7 flows verified |
+| 7.5 | Phase 7 Regression | done | master | 2026-03-04 | tsc clean (frontend+worker), next build passes (10 pages including /api/subscribe dynamic), no circular deps (madge verified), fixed: missing alerts/index.ts barrel export, fixed: about/page.tsx JSX comment text ESLint error blocking build, all Phase 7 flows verified |
 
 ### Phase 8: Timeline Replay
 
@@ -221,6 +221,7 @@
     1. [Rule 2 - Missing Critical] src/components/alerts/index.ts barrel export was missing -- page.tsx imported NotificationPrompt from @/components/alerts but the index.ts file was never committed to git. Created barrel export with all 3 alert components.
     2. [Rule 1 - Bug] feed/index.ts was missing FilterBar export -- added to barrel
     3. [Style] EventContext.tsx and useRealtimeEvents.ts had prettier formatting inconsistencies -- auto-formatted
+    4. [Rule 1 - Bug] about/page.tsx had JSX comment text error -- `//` inside JSX `<span>` triggered react/jsx-no-comment-textnodes ESLint error, blocking `npm run build`. Fixed by wrapping in JSX expression `{"//"}`. (Found during 7.5 re-verification)
 
 ### Phase 8 Regression
 - Status: pending

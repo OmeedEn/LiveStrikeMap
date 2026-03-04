@@ -156,7 +156,10 @@ export default function SituationSummary() {
           {/* Header: threat badge + metadata */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <ThreatBadge level={threatToUpper(summary.threat_level)} size="lg" />
+              <ThreatBadge
+                level={threatToUpper(summary.threat_level)}
+                size="lg"
+              />
               <span className="font-jetbrains text-[10px] uppercase tracking-wider text-tactical-muted">
                 {summary.event_count} events analyzed
               </span>

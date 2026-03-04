@@ -179,9 +179,7 @@ export default function FilterBar({
                     className="rounded px-2 py-0.5 font-rajdhani text-[10px] font-semibold uppercase tracking-wide transition-all duration-150"
                     style={{
                       backgroundColor:
-                        isActive || noneSelected
-                          ? `${color}20`
-                          : "transparent",
+                        isActive || noneSelected ? `${color}20` : "transparent",
                       border: `1px solid ${isActive || noneSelected ? `${color}60` : `${color}25`}`,
                       color: color,
                       opacity: isActive || noneSelected ? 1 : 0.4,
@@ -243,7 +241,9 @@ export default function FilterBar({
               max={100}
               step={5}
               value={confidencePercent}
-              onChange={(e) => onSetMinConfidence(parseInt(e.target.value) / 100)}
+              onChange={(e) =>
+                onSetMinConfidence(parseInt(e.target.value) / 100)
+              }
               className="confidence-slider w-full"
               aria-label="Minimum confidence level"
             />

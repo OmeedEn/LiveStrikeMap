@@ -11,19 +11,13 @@ export const metadata: Metadata = {
 /* ---------------------------------------------------------------------------
  * Reusable section heading with tactical styling
  * --------------------------------------------------------------------------- */
-function SectionHeading({
-  id,
-  label,
-}: {
-  id: string;
-  label: string;
-}) {
+function SectionHeading({ id, label }: { id: string; label: string }) {
   return (
     <h2
       id={id}
-      className="mb-4 font-orbitron text-sm font-semibold uppercase tracking-widest text-tactical-green text-shadow-glow-green"
+      className="text-shadow-glow-green mb-4 font-orbitron text-sm font-semibold uppercase tracking-widest text-tactical-green"
     >
-      <span className="mr-2 text-tactical-green/50">//</span>
+      <span className="mr-2 text-tactical-green/50">{"//"}</span>
       {label}
     </h2>
   );
@@ -170,7 +164,10 @@ const techStack = [
   { category: "Frontend", items: "Next.js, TypeScript, Tailwind CSS, Leaflet" },
   { category: "Database", items: "Supabase PostgreSQL + PostGIS" },
   { category: "Real-Time", items: "Supabase Realtime (WebSocket)" },
-  { category: "AI / NLP", items: "Claude Haiku (event extraction & summaries)" },
+  {
+    category: "AI / NLP",
+    items: "Claude Haiku (event extraction & summaries)",
+  },
   { category: "Workers", items: "Node.js + node-cron on Render" },
   { category: "Messaging", items: "GramJS (Telegram integration)" },
   { category: "Hosting", items: "Netlify (frontend) + Render (backend)" },
@@ -199,14 +196,15 @@ export default function AboutPage() {
           </p>
           <h1 className="mb-6 font-orbitron text-3xl font-bold uppercase tracking-wider text-tactical-text sm:text-4xl lg:text-5xl">
             About{" "}
-            <span className="text-tactical-green text-shadow-glow-green">
+            <span className="text-shadow-glow-green text-tactical-green">
               LiveStrikeMap
             </span>
           </h1>
           <p className="mx-auto max-w-2xl font-rajdhani text-lg leading-relaxed text-tactical-muted sm:text-xl">
-            A real-time open-source conflict monitoring platform that aggregates,
-            processes, and visualizes OSINT data on an interactive tactical map.
-            Built for transparency, powered by publicly available data.
+            A real-time open-source conflict monitoring platform that
+            aggregates, processes, and visualizes OSINT data on an interactive
+            tactical map. Built for transparency, powered by publicly available
+            data.
           </p>
         </div>
       </section>
@@ -330,9 +328,9 @@ export default function AboutPage() {
             <TacticalPanel title="Deduplication">
               <div className="space-y-3 font-rajdhani text-sm text-tactical-muted">
                 <p>
-                  Spatial-temporal deduplication merges reports of the same event
-                  from multiple sources. Events within configurable distance and
-                  time thresholds are grouped as a single incident.
+                  Spatial-temporal deduplication merges reports of the same
+                  event from multiple sources. Events within configurable
+                  distance and time thresholds are grouped as a single incident.
                 </p>
                 <p>
                   Merged events retain attribution to all original sources,
@@ -351,8 +349,8 @@ export default function AboutPage() {
                 </p>
                 <p>
                   City-level reports yield high accuracy. Vague references
-                  (e.g., &quot;northern region&quot;) produce approximate coordinates
-                  and are flagged accordingly.
+                  (e.g., &quot;northern region&quot;) produce approximate
+                  coordinates and are flagged accordingly.
                 </p>
               </div>
             </TacticalPanel>
@@ -422,7 +420,7 @@ export default function AboutPage() {
                 href="https://github.com/LiveStrikeMap/LiveStrikeMap"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded border border-tactical-green/30 bg-tactical-green/10 px-6 py-2.5 font-jetbrains text-xs uppercase tracking-wider text-tactical-green transition-all hover:border-tactical-green/50 hover:bg-tactical-green/20 hover:shadow-glow-green"
+                className="hover:shadow-glow-green inline-flex items-center gap-2 rounded border border-tactical-green/30 bg-tactical-green/10 px-6 py-2.5 font-jetbrains text-xs uppercase tracking-wider text-tactical-green transition-all hover:border-tactical-green/50 hover:bg-tactical-green/20"
               >
                 <svg
                   className="h-4 w-4"

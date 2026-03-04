@@ -83,10 +83,7 @@ export default function TimelineSlider({
     () => computeDensity(events, startTime, endTime),
     [events, startTime, endTime]
   );
-  const maxDensity = useMemo(
-    () => Math.max(1, ...density),
-    [density]
-  );
+  const maxDensity = useMemo(() => Math.max(1, ...density), [density]);
 
   // Convert mouse/touch position to timeline time
   const positionToTime = useCallback(
@@ -156,7 +153,7 @@ export default function TimelineSlider({
         <span
           className={`font-jetbrains text-sm font-bold tracking-wider ${
             isPlaying
-              ? "text-tactical-amber animate-tactical-pulse"
+              ? "animate-tactical-pulse text-tactical-amber"
               : "text-tactical-amber/80"
           }`}
         >

@@ -68,7 +68,7 @@ export default function ContentWarning() {
                   />
                 </svg>
               </div>
-              <h2 className="font-orbitron text-sm font-semibold uppercase tracking-widest text-tactical-amber text-shadow-glow-amber">
+              <h2 className="text-shadow-glow-amber font-orbitron text-sm font-semibold uppercase tracking-widest text-tactical-amber">
                 Content Advisory
               </h2>
             </div>
@@ -91,7 +91,7 @@ export default function ContentWarning() {
           <div className="border-t border-tactical-amber/10 px-6 py-4">
             <button
               onClick={handleDismiss}
-              className="w-full rounded border border-tactical-amber/30 bg-tactical-amber/10 px-6 py-2.5 font-orbitron text-xs font-semibold uppercase tracking-widest text-tactical-amber transition-all hover:border-tactical-amber/50 hover:bg-tactical-amber/20 hover:shadow-glow-amber focus:outline-none focus:ring-2 focus:ring-tactical-amber/30 focus:ring-offset-2 focus:ring-offset-tactical-bg"
+              className="hover:shadow-glow-amber w-full rounded border border-tactical-amber/30 bg-tactical-amber/10 px-6 py-2.5 font-orbitron text-xs font-semibold uppercase tracking-widest text-tactical-amber transition-all hover:border-tactical-amber/50 hover:bg-tactical-amber/20 focus:outline-none focus:ring-2 focus:ring-tactical-amber/30 focus:ring-offset-2 focus:ring-offset-tactical-bg"
             >
               I Understand
             </button>

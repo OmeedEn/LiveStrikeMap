@@ -51,8 +51,7 @@ function isValidSubscription(body: unknown): body is SubscriptionPayload {
   if (typeof obj.keys !== "object" || obj.keys === null) return false;
 
   const keys = obj.keys as Record<string, unknown>;
-  if (typeof keys.p256dh !== "string" || keys.p256dh.length === 0)
-    return false;
+  if (typeof keys.p256dh !== "string" || keys.p256dh.length === 0) return false;
   if (typeof keys.auth !== "string" || keys.auth.length === 0) return false;
 
   return true;
@@ -68,8 +67,11 @@ export async function POST(request: NextRequest) {
 
     if (!isValidSubscription(body)) {
       return NextResponse.json(
-        { error: "Invalid subscription payload. Requires endpoint and keys (p256dh, auth)." },
-        { status: 400 },
+        {
+          error:
+            "Invalid subscription payload. Requires endpoint and keys (p256dh, auth).",
+        },
+        { status: 400 }
       );
     }
 
@@ -85,14 +87,14 @@ export async function POST(request: NextRequest) {
         min_severity: "high",
         consecutive_failures: 0,
       },
-      { onConflict: "endpoint" },
+      { onConflict: "endpoint" }
     );
 
     if (error) {
       console.error("[subscribe] Supabase upsert error:", error);
       return NextResponse.json(
         { error: "Failed to store subscription" },
-        { status: 500 },
+        { status: 500 }
       );
     }
 
@@ -101,7 +103,7 @@ export async function POST(request: NextRequest) {
     console.error("[subscribe] POST error:", err);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
@@ -114,11 +116,11 @@ export async function DELETE(request: NextRequest) {
   try {
     const body = (await request.json()) as Record<string, unknown>;
 
-    if (typeof body.endpoint !== "string" || !body.endpoint.startsWith("https://")) {
-      return NextResponse.json(
-        { error: "Invalid endpoint" },
-        { status: 400 },
-      );
+    if (
+      typeof body.endpoint !== "string" ||
+      !body.endpoint.startsWith("https://")
+    ) {
+      return NextResponse.json({ error: "Invalid endpoint" }, { status: 400 });
     }
 
     const supabase = getServerSupabase();
@@ -132,7 +134,7 @@ export async function DELETE(request: NextRequest) {
       console.error("[subscribe] Supabase delete error:", error);
       return NextResponse.json(
         { error: "Failed to remove subscription" },
-        { status: 500 },
+        { status: 500 }
       );
     }
 
@@ -141,7 +143,7 @@ export async function DELETE(request: NextRequest) {
     console.error("[subscribe] DELETE error:", err);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

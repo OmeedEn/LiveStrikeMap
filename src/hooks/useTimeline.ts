@@ -170,7 +170,8 @@ export function useTimeline(events: ConflictEvent[]): UseTimelineReturn {
       lastFrameRef.current = now;
 
       // Advance timeline: speed * realDelta scaled so 1x = 1 minute/second
-      const timelineDelta = speed * realDeltaMs * (MS_PER_TIMELINE_MINUTE / 1000);
+      const timelineDelta =
+        speed * realDeltaMs * (MS_PER_TIMELINE_MINUTE / 1000);
 
       setCurrentTimeState((prev) => {
         const next = prev + timelineDelta;
@@ -227,7 +228,16 @@ export function useTimeline(events: ConflictEvent[]): UseTimelineReturn {
     const qs = params.toString();
     const newUrl = qs ? `${pathname}?${qs}` : pathname;
     router.replace(newUrl, { scroll: false });
-  }, [isReplayMode, isPlaying, startTime, endTime, currentTime, pathname, router, searchParams]);
+  }, [
+    isReplayMode,
+    isPlaying,
+    startTime,
+    endTime,
+    currentTime,
+    pathname,
+    router,
+    searchParams,
+  ]);
 
   // -------------------------------------------------------------------------
   // Actions
@@ -285,27 +295,33 @@ export function useTimeline(events: ConflictEvent[]): UseTimelineReturn {
     setActivePreset(null);
   }, []);
 
-  const applyPreset = useCallback((preset: DatePreset) => {
-    const now = Date.now();
-    if (preset === "all") {
-      // Use earliest event timestamp, or 30 days fallback
-      const earliest = events.length > 0
-        ? Math.min(...events.map((e) => new Date(e.event_timestamp).getTime()))
-        : now - 30 * 24 * 60 * 60 * 1000;
-      setStartTime(earliest);
-      setEndTime(now);
-      setCurrentTimeState(earliest);
-    } else {
-      const duration = PRESET_DURATIONS[preset];
-      setStartTime(now - duration);
-      setEndTime(now);
-      setCurrentTimeState(now - duration);
-    }
-    setIsReplayMode(true);
-    setIsPlaying(false);
-    setActivePreset(preset);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events]);
+  const applyPreset = useCallback(
+    (preset: DatePreset) => {
+      const now = Date.now();
+      if (preset === "all") {
+        // Use earliest event timestamp, or 30 days fallback
+        const earliest =
+          events.length > 0
+            ? Math.min(
+                ...events.map((e) => new Date(e.event_timestamp).getTime())
+              )
+            : now - 30 * 24 * 60 * 60 * 1000;
+        setStartTime(earliest);
+        setEndTime(now);
+        setCurrentTimeState(earliest);
+      } else {
+        const duration = PRESET_DURATIONS[preset];
+        setStartTime(now - duration);
+        setEndTime(now);
+        setCurrentTimeState(now - duration);
+      }
+      setIsReplayMode(true);
+      setIsPlaying(false);
+      setActivePreset(preset);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [events]
+  );
 
   const exitReplay = useCallback(() => {
     setIsReplayMode(false);
@@ -345,10 +361,7 @@ export function useTimeline(events: ConflictEvent[]): UseTimelineReturn {
     [startTime]
   );
 
-  const formattedEndTime = useMemo(
-    () => formatDateTime(endTime),
-    [endTime]
-  );
+  const formattedEndTime = useMemo(() => formatDateTime(endTime), [endTime]);
 
   // -------------------------------------------------------------------------
   // Return

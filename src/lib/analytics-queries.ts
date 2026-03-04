@@ -72,7 +72,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
 
 function filterByRange(
   events: ConflictEvent[],
-  range: TimeRange,
+  range: TimeRange
 ): ConflictEvent[] {
   if (range === "all") return events;
 
@@ -84,9 +84,7 @@ function filterByRange(
   };
 
   const cutoff = now - rangeMs[range];
-  return events.filter(
-    (e) => new Date(e.event_timestamp).getTime() >= cutoff,
-  );
+  return events.filter((e) => new Date(e.event_timestamp).getTime() >= cutoff);
 }
 
 // ---------------------------------------------------------------------------
@@ -98,7 +96,7 @@ export function getTimelineData(range: TimeRange = "7d"): TimelinePoint[] {
 
   // Determine bucket size and format
   let bucketMs: number;
-  let formatLabel: (date: Date) => string;
+  let formatLabel: (_date: Date) => string;
 
   if (range === "24h") {
     // Hourly buckets
@@ -179,7 +177,7 @@ export function getRegionalData(range: TimeRange = "7d"): RegionalDataPoint[] {
 // ---------------------------------------------------------------------------
 
 export function getEventTypeData(
-  range: TimeRange = "7d",
+  range: TimeRange = "7d"
 ): EventTypeDataPoint[] {
   const events = filterByRange(MOCK_EVENTS, range);
 
@@ -248,7 +246,8 @@ export function getSourceData(range: TimeRange = "7d"): SourceDataPoint[] {
     .map(([source, data]) => ({
       source,
       count: data.count,
-      avgConfidence: Math.round((data.totalConfidence / data.count) * 100) / 100,
+      avgConfidence:
+        Math.round((data.totalConfidence / data.count) * 100) / 100,
     }))
     .sort((a, b) => b.count - a.count);
 }

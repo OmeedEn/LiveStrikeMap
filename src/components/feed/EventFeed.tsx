@@ -167,8 +167,8 @@ export default function EventFeed({
           {isFiltering ? (
             <>
               <span className="text-tactical-green">{events.length}</span>
-              <span className="text-tactical-muted/60">/{total}</span>
-              {" "}EVENT{events.length !== 1 ? "S" : ""}
+              <span className="text-tactical-muted/60">/{total}</span> EVENT
+              {events.length !== 1 ? "S" : ""}
             </>
           ) : (
             <>

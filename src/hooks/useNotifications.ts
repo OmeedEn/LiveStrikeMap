@@ -111,8 +111,7 @@ export function useNotifications(): UseNotificationsReturn {
 
       // Ensure service worker is ready
       const registration =
-        registrationRef.current ||
-        (await navigator.serviceWorker.ready);
+        registrationRef.current || (await navigator.serviceWorker.ready);
       registrationRef.current = registration;
 
       // Check for existing subscription
@@ -151,8 +150,7 @@ export function useNotifications(): UseNotificationsReturn {
       setIsLoading(false);
       return true;
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to subscribe";
+      const msg = err instanceof Error ? err.message : "Failed to subscribe";
       setError(msg);
       console.error("[useNotifications] Subscribe error:", err);
       setIsLoading(false);
@@ -171,8 +169,7 @@ export function useNotifications(): UseNotificationsReturn {
 
     try {
       const registration =
-        registrationRef.current ||
-        (await navigator.serviceWorker.ready);
+        registrationRef.current || (await navigator.serviceWorker.ready);
 
       const subscription = await registration.pushManager.getSubscription();
 
@@ -191,8 +188,7 @@ export function useNotifications(): UseNotificationsReturn {
       setIsLoading(false);
       return true;
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to unsubscribe";
+      const msg = err instanceof Error ? err.message : "Failed to unsubscribe";
       setError(msg);
       console.error("[useNotifications] Unsubscribe error:", err);
       setIsLoading(false);

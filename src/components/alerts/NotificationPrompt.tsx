@@ -44,8 +44,7 @@ export function NotificationPrompt() {
   // Determine visibility
   // -------------------------------------------------------------------------
   useEffect(() => {
-    const shouldShow =
-      isSupported && permission === "default" && !isDismissed;
+    const shouldShow = isSupported && permission === "default" && !isDismissed;
     setIsVisible(shouldShow);
   }, [isSupported, permission, isDismissed]);
 
@@ -72,7 +71,7 @@ export function NotificationPrompt() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[9999] max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div className="animate-in fade-in slide-in-from-bottom-4 fixed bottom-4 right-4 z-[9999] max-w-sm duration-300">
       <div className="rounded-lg border border-amber-500/30 bg-[#0a0a0f]/95 p-4 shadow-2xl shadow-amber-500/10 backdrop-blur-sm">
         {/* Header */}
         <div className="mb-3 flex items-center gap-2">

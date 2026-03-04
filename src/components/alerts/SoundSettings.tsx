@@ -118,9 +118,7 @@ export default function SoundSettings({
           <button
             onClick={toggleEnabled}
             className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${
-              isEnabled
-                ? "bg-tactical-green/60"
-                : "bg-tactical-muted/30"
+              isEnabled ? "bg-tactical-green/60" : "bg-tactical-muted/30"
             }`}
             role="switch"
             aria-checked={isEnabled}
@@ -210,8 +208,7 @@ export default function SoundSettings({
                       testingTier === tier
                         ? `0 0 8px ${TIER_COLORS[tier]}`
                         : "none",
-                    transform:
-                      testingTier === tier ? "scale(1.3)" : "scale(1)",
+                    transform: testingTier === tier ? "scale(1.3)" : "scale(1)",
                   }}
                 />
                 {/* Label */}

@@ -181,10 +181,7 @@ export default function InfraPanel() {
       {loading && (
         <div className="animate-tactical-pulse space-y-2">
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-8 w-full rounded bg-tactical-green/5"
-            />
+            <div key={i} className="h-8 w-full rounded bg-tactical-green/5" />
           ))}
         </div>
       )}

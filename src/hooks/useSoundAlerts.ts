@@ -38,8 +38,8 @@ export interface UseSoundAlertsReturn {
   volume: number;
   minSeverity: SeverityTier;
   toggleEnabled: () => void;
-  setVolume: (v: number) => void;
-  setMinSeverity: (s: SeverityTier) => void;
+  setVolume: (_v: number) => void;
+  setMinSeverity: (_s: SeverityTier) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -108,7 +108,10 @@ function classifyEvent(event: ConflictEvent): SeverityTier {
  * Check if the given tier meets the minimum severity threshold.
  * e.g., if minSeverity is "medium", then "critical", "high", and "medium" pass.
  */
-function meetsThreshold(tier: SeverityTier, minSeverity: SeverityTier): boolean {
+function meetsThreshold(
+  tier: SeverityTier,
+  minSeverity: SeverityTier
+): boolean {
   const tierIdx = SEVERITY_ORDER.indexOf(tier);
   const minIdx = SEVERITY_ORDER.indexOf(minSeverity);
   return tierIdx <= minIdx;

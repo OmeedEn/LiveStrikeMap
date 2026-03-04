@@ -12,19 +12,19 @@ import type { TimeRange } from "@/lib/analytics-queries";
 // Dynamic imports for Recharts-based components (SSR-safe)
 const StrikeTimeline = dynamic(
   () => import("@/components/analytics/StrikeTimeline"),
-  { ssr: false, loading: () => <ChartSkeleton /> },
+  { ssr: false, loading: () => <ChartSkeleton /> }
 );
 const RegionalBreakdown = dynamic(
   () => import("@/components/analytics/RegionalBreakdown"),
-  { ssr: false, loading: () => <ChartSkeleton /> },
+  { ssr: false, loading: () => <ChartSkeleton /> }
 );
 const EventTypeDistribution = dynamic(
   () => import("@/components/analytics/EventTypeDistribution"),
-  { ssr: false, loading: () => <ChartSkeleton /> },
+  { ssr: false, loading: () => <ChartSkeleton /> }
 );
 const WeaponBreakdown = dynamic(
   () => import("@/components/analytics/WeaponBreakdown"),
-  { ssr: false, loading: () => <ChartSkeleton /> },
+  { ssr: false, loading: () => <ChartSkeleton /> }
 );
 
 function ChartSkeleton() {
@@ -60,13 +60,13 @@ export default function AnalyticsPage() {
 
     const cutoff = Date.now() - maxAgeHours * 60 * 60 * 1000;
     return MOCK_EVENTS.filter(
-      (e) => new Date(e.event_timestamp).getTime() >= cutoff,
+      (e) => new Date(e.event_timestamp).getTime() >= cutoff
     );
   }, [range]);
 
   const filterSummary = useMemo(
     () => buildFilterSummary({ types: [], countries: [] }) + `-${range}`,
-    [range],
+    [range]
   );
 
   return (
