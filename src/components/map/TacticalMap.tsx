@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { ConflictEvent } from "@/types/database";
-import { EventMarker } from "./markers";
+import ClusterLayer from "./ClusterLayer";
+import FlightPath from "./FlightPath";
+import HeatmapLayer from "./HeatmapLayer";
+import { parsePointWKT } from "@/utils/trajectory";
 import "./markers/MarkerStyles.css";
 
 // ---------------------------------------------------------------------------
@@ -83,6 +86,36 @@ const LEAFLET_DARK_STYLES = `
     color: #ef4444 !important;
   }
 
+  .leaflet-popup-content {
+    margin: 10px 12px !important;
+  }
+
+  .tactical-popup .leaflet-popup-content-wrapper {
+    background-color: #0f1729 !important;
+    border: 1px solid rgba(34, 197, 94, 0.35) !important;
+    padding: 0 !important;
+  }
+
+  .tactical-popup .leaflet-popup-tip {
+    background-color: #0f1729 !important;
+    border: 1px solid rgba(34, 197, 94, 0.35) !important;
+  }
+
+  .tactical-popup .leaflet-popup-close-button {
+    color: #475569 !important;
+    font-size: 18px !important;
+    width: 24px !important;
+    height: 24px !important;
+    line-height: 24px !important;
+    top: 4px !important;
+    right: 4px !important;
+    z-index: 10;
+  }
+
+  .tactical-popup .leaflet-popup-close-button:hover {
+    color: #ef4444 !important;
+  }
+
   /* Map container background */
   .leaflet-container {
     background-color: #0a0e1a !important;
@@ -154,6 +187,7 @@ interface TacticalMapProps {
   events: ConflictEvent[];
   selectedEvent: string | null;
   onEventSelect: (_id: string) => void;
+  heatmapVisible?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -164,7 +198,33 @@ export default function TacticalMap({
   events,
   selectedEvent,
   onEventSelect,
+  heatmapVisible = false,
 }: TacticalMapProps) {
+  // Extract events that have valid launch_location data for flight path rendering.
+  // Each event's launch_location is stored as EWKT: "SRID=4326;POINT(lng lat)"
+  const flightPathEvents = useMemo(() => {
+    return events
+      .filter((e) => e.launch_location != null)
+      .map((e) => {
+        const launchCoords = parsePointWKT(e.launch_location!);
+        if (!launchCoords) return null;
+
+        // Determine path type from event_type
+        const pathType: "missile" | "drone" =
+          e.event_type === "drone_strike" || e.event_type === "drone_launch"
+            ? "drone"
+            : "missile";
+
+        return {
+          id: e.id,
+          from: launchCoords as [number, number],
+          to: [e.latitude, e.longitude] as [number, number],
+          type: pathType,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [events]);
+
   return (
     <>
       <StyleInjector />
@@ -190,15 +250,26 @@ export default function TacticalMap({
         {/* Ensure proper sizing in dynamic layouts */}
         <InvalidateSize />
 
-        {/* Event markers */}
-        {events.map((event) => (
-          <EventMarker
-            key={event.id}
-            event={event}
-            isSelected={selectedEvent === event.id}
-            onClick={onEventSelect}
+        {/* Flight path arcs (launch to impact) */}
+        {flightPathEvents.map((fp) => (
+          <FlightPath
+            key={`fp-${fp.id}`}
+            from={fp.from}
+            to={fp.to}
+            type={fp.type}
+            animated={true}
           />
         ))}
+
+        {/* Clustered event markers (Supercluster) */}
+        <ClusterLayer
+          events={events}
+          selectedEvent={selectedEvent}
+          onEventSelect={onEventSelect}
+        />
+
+        {/* Heatmap overlay (toggled via BottomBar) */}
+        <HeatmapLayer events={events} visible={heatmapVisible} />
       </MapContainer>
     </>
   );

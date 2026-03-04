@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useEffect, useState } from "react";
 import { Marker, Tooltip } from "react-leaflet";
 import type { ConflictEvent } from "@/types/database";
 import { createEventIcon, getEventTypeLabel } from "./MarkerIcons";
+import EventPopup from "../EventPopup";
 
 // ---------------------------------------------------------------------------
 // Props
@@ -89,6 +90,9 @@ export default function EventMarker({
           </span>
         </div>
       </Tooltip>
+
+      {/* Tactical popup with full event details (opens on click) */}
+      <EventPopup event={event} />
     </Marker>
   );
 }
