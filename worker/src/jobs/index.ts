@@ -117,7 +117,4 @@ export async function jobUcdp(): Promise<void> {
 }
 
 /** Job: Generate AI situation summary using Claude */
-export async function jobSituationSummary(): Promise<void> {
-  logger.info('Situation summary job stub - will use Claude Haiku to summarize recent events');
-  // Will be implemented in Task 6.3
-}
+export { jobSituationSummary } from './situation-summary';

@@ -4,6 +4,7 @@ import { Suspense, useState, useCallback, useEffect } from "react";
 import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
 import { MapContainer } from "@/components/map";
 import { EventFeed, FilterBar } from "@/components/feed";
+import { SituationSummary } from "@/components/dashboard";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
 import { useEventFilters } from "@/hooks/useEventFilters";
 
@@ -123,6 +124,15 @@ function HomeContent() {
           onEventSelect={setSelectedEvent}
           heatmapVisible={heatmapActive}
         />
+
+        {/* AI Situation Summary -- floating panel, bottom-left of map */}
+        {!isMobile && (
+          <div className="pointer-events-none absolute bottom-4 left-4 z-20 w-[380px]">
+            <div className="pointer-events-auto max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-tactical-green/20">
+              <SituationSummary />
+            </div>
+          </div>
+        )}
       </main>
 
       {/* Right sidebar: FilterBar + EventFeed */}
