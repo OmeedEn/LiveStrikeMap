@@ -1,7 +1,7 @@
 # LiveStrikeMap - Implementation Progress
 
 **Target**: MVP Launch
-**Current Phase**: Phase 4: Live Feed & Real-time (pending)
+**Current Phase**: Phase 6: Analytics & AI Summaries (pending)
 
 ---
 
@@ -13,13 +13,13 @@
 | 2: Interactive Map | pending | 0 | 5 | |
 | 3: Data Pipeline Core | done | 6 | 6 | Full pipeline: 3 pollers, geocoder, dedup, confidence, pipeline orchestrator, regression passed |
 | 4: Live Feed & Real-time | pending | 0 | 5 | |
-| 5: Telegram & RSS Integration | pending | 0 | 4 | |
+| 5: Telegram & RSS Integration | done | 4 | 4 | GramJS Telegram monitor (5 OSINT channels), RSS poller (5 feeds), Claude NLP extraction, pipeline integration, regression passed |
 | 6: Analytics & AI Summaries | pending | 0 | 5 | |
 | 7: Alerts & Infrastructure | pending | 0 | 5 | |
 | 8: Timeline Replay | pending | 0 | 4 | |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **11** | **48** | |
+| **Total** | | **15** | **48** | |
 
 ---
 
@@ -70,10 +70,10 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 5.1 | GramJS Telegram Integration | pending | | | |
-| 5.2 | RSS Feed Poller | pending | | | |
-| 5.3 | Claude NLP Extraction | pending | | | |
-| 5.4 | Phase 5 Regression | pending | | | |
+| 5.1 | GramJS Telegram Integration | done | master | 2026-03-04 | GramJS TelegramClient with StringSession, 5 OSINT channels (Intel Sky, Inikiodaily, Calibre Obscura, Iran International, Aurora Intel), NewMessage event handler, Redis dedup (7-day TTL), keyword relevance filter, backfill 20 msgs/channel on startup, auto-reconnect with exponential backoff (max 10 attempts), graceful stop, session generator utility |
+| 5.2 | RSS Feed Poller | done | master | 2026-03-04 | rss-parser for RSS/Atom, native fetch for ReliefWeb JSON API, 5 feeds (Liveuamap, ReliefWeb, BBC ME, Al Jazeera, Reuters), ETag/Last-Modified conditional fetching, primary+secondary keyword filter, Redis set dedup (max 100/feed), per-feed error isolation, 15s timeout |
+| 5.3 | Claude NLP Extraction | done | master | 2026-03-04 | Anthropic SDK with Claude Haiku (claude-haiku-4-5-20241022), structured JSON extraction via system prompt, sliding-window rate limiter (10 req/min), JSON parse with code block fallback, validation (8 event types, 7 countries), graceful degradation if API key missing, cost ~$0.003/extraction |
+| 5.4 | Phase 5 Regression | done | master | 2026-03-04 | Full regression passed: tsc zero errors (29 files), no circular deps, all 69 imports resolve, barrel exports complete, type flow verified (Telegram->NLP->pipeline, RSS->pipeline, ACLED/FIRMS skip NLP), no issues found |
 
 ### Phase 6: Analytics & AI Summaries
 
@@ -159,8 +159,13 @@
 - Results: TBD
 
 ### Phase 5 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all 29 worker source files
+  - Import verification -- pollers/index.ts exports telegram (4 symbols) and rss (pollRSSFeeds); processing/index.ts exports nlp-extractor (extractEventData + ExtractedEvent type)
+  - Pipeline NLP gating -- pipeline.ts runs Claude NLP extraction only for sourceType 'telegram' or 'rss' when eventType/coordinates missing; ACLED/FIRMS skip NLP
+  - Telegram boot -- index.ts wires setTelegramEventCallback to processRawEvents, calls startTelegramMonitor() on startup, stopTelegramMonitor() on graceful shutdown
+  - No issues found -- Phase 5 code is structurally correct and type-safe
 
 ### Phase 6 Regression
 - Status: pending
