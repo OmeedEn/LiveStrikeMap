@@ -23,6 +23,8 @@ interface MapContainerProps {
   selectedEvent: string | null;
   onEventSelect: (_id: string) => void;
   heatmapVisible?: boolean;
+  /** Callback to expose the Leaflet map instance for external navigation. */
+  onMapReady?: (_map: L.Map | null) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -34,6 +36,7 @@ export default function MapContainerWrapper({
   selectedEvent,
   onEventSelect,
   heatmapVisible = false,
+  onMapReady,
 }: MapContainerProps) {
   return (
     <div className="h-full w-full">
@@ -42,6 +45,7 @@ export default function MapContainerWrapper({
         selectedEvent={selectedEvent}
         onEventSelect={onEventSelect}
         heatmapVisible={heatmapVisible}
+        onMapReady={onMapReady}
       />
     </div>
   );

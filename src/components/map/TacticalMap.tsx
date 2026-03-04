@@ -11,6 +11,56 @@ import { parsePointWKT } from "@/utils/trajectory";
 import "./markers/MarkerStyles.css";
 
 // ---------------------------------------------------------------------------
+// MapRegistrar - exposes the Leaflet map instance to external consumers
+// ---------------------------------------------------------------------------
+
+function MapRegistrar({
+  onRegister,
+}: {
+  onRegister: ((_map: L.Map | null) => void) | undefined;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (onRegister) {
+      onRegister(map);
+    }
+    return () => {
+      if (onRegister) {
+        onRegister(null);
+      }
+    };
+  }, [map, onRegister]);
+
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// MapFlyTo - reacts to selectedEvent changes and flies the map there
+// ---------------------------------------------------------------------------
+
+function MapFlyTo({
+  events,
+  selectedEvent,
+}: {
+  events: ConflictEvent[];
+  selectedEvent: string | null;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!selectedEvent) return;
+
+    const event = events.find((e) => e.id === selectedEvent);
+    if (!event) return;
+
+    map.flyTo([event.latitude, event.longitude], 12, { duration: 1 });
+  }, [map, selectedEvent, events]);
+
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Leaflet dark-theme style overrides (injected via useEffect on mount)
 // ---------------------------------------------------------------------------
 
@@ -188,6 +238,8 @@ interface TacticalMapProps {
   selectedEvent: string | null;
   onEventSelect: (_id: string) => void;
   heatmapVisible?: boolean;
+  /** Callback to expose the Leaflet map instance for external navigation. */
+  onMapReady?: (_map: L.Map | null) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -199,6 +251,7 @@ export default function TacticalMap({
   selectedEvent,
   onEventSelect,
   heatmapVisible = false,
+  onMapReady,
 }: TacticalMapProps) {
   // Extract events that have valid launch_location data for flight path rendering.
   // Each event's launch_location is stored as EWKT: "SRID=4326;POINT(lng lat)"
@@ -249,6 +302,12 @@ export default function TacticalMap({
 
         {/* Ensure proper sizing in dynamic layouts */}
         <InvalidateSize />
+
+        {/* Expose map instance for external navigation */}
+        <MapRegistrar onRegister={onMapReady} />
+
+        {/* Fly to selected event when selection changes */}
+        <MapFlyTo events={events} selectedEvent={selectedEvent} />
 
         {/* Flight path arcs (launch to impact) */}
         {flightPathEvents.map((fp) => (
