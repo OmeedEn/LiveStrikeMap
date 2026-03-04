@@ -1,0 +1,33 @@
+{
+  "name": "livestrikemap-worker",
+  "version": "1.0.0",
+  "description": "Background worker for LiveStrikeMap data pipeline - polls OSINT sources on cron schedules",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "@upstash/redis": "^1.34.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "input": "^1.0.1",
+    "node-cron": "^3.0.3",
+    "rss-parser": "^3.13.0",
+    "telegram": "^2.26.22"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.4",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
