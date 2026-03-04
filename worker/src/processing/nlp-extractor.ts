@@ -95,7 +95,7 @@ async function waitForRateLimit(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /** Valid event types that match the database enum */
-const VALID_EVENT_TYPES = new Set([
+export const VALID_EVENT_TYPES = new Set([
   'missile_strike',
   'drone_strike',
   'missile_launch',
@@ -107,7 +107,7 @@ const VALID_EVENT_TYPES = new Set([
 ]);
 
 /** Valid countries for the Middle East conflict region */
-const VALID_COUNTRIES = new Set([
+export const VALID_COUNTRIES = new Set([
   'Iran',
   'Israel',
   'Yemen',
@@ -121,7 +121,7 @@ const VALID_COUNTRIES = new Set([
  * Validate and sanitize the extracted event data.
  * Ensures all required fields are present and values are within expected ranges.
  */
-function validateExtraction(data: unknown): ExtractedEvent | null {
+export function validateExtraction(data: unknown): ExtractedEvent | null {
   if (!data || typeof data !== 'object') return null;
 
   const obj = data as Record<string, unknown>;
