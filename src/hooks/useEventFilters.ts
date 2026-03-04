@@ -31,8 +31,7 @@ const DEFAULT_FILTERS: EventFilters = {
 // URL param helpers
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line no-unused-vars
-function filtersToParams(filters: EventFilters): URLSearchParams {
+export function filtersToParams(filters: EventFilters): URLSearchParams {
   const params = new URLSearchParams();
 
   if (filters.types.length > 0) {
@@ -65,7 +64,7 @@ const VALID_EVENT_TYPES: Set<string> = new Set<string>([
   "infrastructure_hit",
 ]);
 
-function paramsToFilters(params: URLSearchParams): EventFilters {
+export function paramsToFilters(params: URLSearchParams): EventFilters {
   const filters = { ...DEFAULT_FILTERS };
 
   const typesStr = params.get("types");

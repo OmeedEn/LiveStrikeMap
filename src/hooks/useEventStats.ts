@@ -66,7 +66,7 @@ function countLastHour(events: ConflictEvent[], now: number): number {
  *   Medium:   2-4/hr
  *   Low:      0-1/hr
  */
-function computeThreatLevel(eventsPerHour: number): ThreatLevel {
+export function computeThreatLevel(eventsPerHour: number): ThreatLevel {
   if (eventsPerHour >= 10) return "CRITICAL";
   if (eventsPerHour >= 5) return "HIGH";
   if (eventsPerHour >= 2) return "MEDIUM";

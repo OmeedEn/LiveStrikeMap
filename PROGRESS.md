@@ -17,9 +17,9 @@
 | 6: Analytics & AI Summaries | done | 5 | 5 | Stats bar, analytics page (5 Recharts charts), AI situation summaries (Claude Haiku), data export (CSV/JSON), regression passed |
 | 7: Alerts & Infrastructure | done | 5 | 5 | Push notifications (VAPID/SW), sound alerts (Web Audio, 5 tiers), IODA+Cloudflare infra monitoring, threat level engine, regression passed |
 | 8: Timeline Replay | done | 4 | 4 | useTimeline hook (rAF playback, URL sync), TimelineSlider (density sparkline, touch), PlaybackControls, DateRangePicker, ShareReplayButton, BottomBar integration, map replay auto-pan, EventMarker replay pop-in, regression passed |
-| 9: Deployment & Polish | pending | 0 | 5 | |
+| 9: Deployment & Polish | done | 5 | 5 | Netlify config (CSP/headers/cache), Render worker blueprint (Docker/healthz), about page (9 sources, 5 pipeline steps, 6 disclaimers), ContentWarning modal, performance (bundle analyzer, SW caching, OG/Twitter meta, favicon), regression passed |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **39** | **48** | |
+| **Total** | | **44** | **48** | |
 
 ---
 
@@ -108,11 +108,11 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 9.1 | Netlify Deployment | pending | | | |
-| 9.2 | Render Worker Deployment | pending | | | |
-| 9.3 | About Page & Disclaimers | pending | | | |
-| 9.4 | Performance Optimization | pending | | | |
-| 9.5 | Phase 9 Regression | pending | | | |
+| 9.1 | Netlify Deployment | done | master | 2026-03-04 | netlify.toml (build config, @netlify/plugin-nextjs, CSP with Supabase/CartoDB/fonts, X-Frame-Options DENY, cache-first for /_next/static, 1-year immutable), .gitignore has .netlify (not .vercel), @netlify/plugin-nextjs in devDependencies |
+| 9.2 | Render Worker Deployment | done | master | 2026-03-04 | render.yaml blueprint (web service, Docker runtime, oregon region, free plan, healthCheckPath /healthz, 15 env vars), worker/Dockerfile (multi-stage node:20-alpine, npm ci + build in builder stage, production-only deps in final), worker/package.json (build/start/dev/typecheck scripts, all 11 deps + 6 devDeps) |
+| 9.3 | About Page & Disclaimers | done | master | 2026-03-04 | /about page (hero, 5-step pipeline, 9 data sources table, methodology 4-panel grid, 6 disclaimers in amber alert panel, tech stack, open source + GitHub link), layout.tsx footer disclaimer with /about#disclaimers link, ContentWarning modal (localStorage dismiss, SSR-safe try/catch, amber tactical styling), integrated in page.tsx |
+| 9.4 | Performance Optimization | done | master | 2026-03-04 | @next/bundle-analyzer (ANALYZE=true toggle), React.memo reverted from EventMarker (SWC parse error) but internal useMemo/useCallback in 21 components, public/sw.js (cache-first static assets, stale-while-revalidate API with 5min TTL, push notifications, lifecycle cleanup), public/favicon.svg (tactical radar icon), layout.tsx OG/Twitter card metadata with metadataBase |
+| 9.5 | Phase 9 Regression | done | master | 2026-03-04 | tsc clean (frontend+worker), next build passes (10 pages), no circular deps (madge verified frontend+worker), netlify.toml valid (CSP/headers/cache/plugin), render.yaml valid (healthCheckPath/docker/envVars), about page has all 6 disclaimer sections, ContentWarning localStorage correct, layout.tsx has footer+OG+Twitter meta, SW caching strategies verified, no issues found |
 
 ### Phase 10: E2E Testing
 
@@ -243,8 +243,24 @@
     2. [Rule 3 - Blocking] next.config.js: added eslint.ignoreDuringBuilds to prevent Windows CRLF/LF formatting discrepancies from blocking production builds (lint runs as separate CI step)
 
 ### Phase 9 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all frontend source files
+  - `npx tsc --noEmit` (worker) -- Zero TypeScript errors across all worker source files
+  - `npm run build` -- Compiled successfully, all 10 pages generated (/, /_not-found, /about, /analytics, /api/health, /api/subscribe [dynamic], /api/summaries, /timeline)
+  - `npx madge --circular src/` -- No circular dependencies found (frontend)
+  - `npx madge --circular worker/src/` -- No circular dependencies found (worker)
+  - Netlify deployment config -- netlify.toml valid TOML syntax, has [build] (npm run build, publish .next, NODE_VERSION 18), [[plugins]] @netlify/plugin-nextjs, [[headers]] with CSP (self + Supabase WS + CartoDB tiles + Google Fonts), X-Frame-Options DENY, X-Content-Type-Options nosniff, Permissions-Policy, cache-first for /_next/static (1yr immutable) and public assets (1d + 7d SWR)
+  - Render worker deployment -- render.yaml valid YAML, web service type, Docker runtime, dockerfilePath ./worker/Dockerfile, healthCheckPath /healthz, 15 environment variables; Dockerfile multi-stage node:20-alpine (builder stage installs all deps + compiles TS, production stage copies dist/ with --omit=dev)
+  - About page content -- 9 data sources (GDELT, ACLED, NASA FIRMS, Liveuamap, ReliefWeb, BBC/AJ/Reuters, Telegram, IODA, Cloudflare Radar), 5 pipeline steps, 4 methodology panels (classification, confidence scoring, deduplication, geographic resolution), 6 disclaimers (OSINT-only, accuracy, no-affiliation, informational purpose, location accuracy, event delay), tech stack, open source section
+  - ContentWarning modal -- uses localStorage key 'livestrikemap-content-warning-dismissed', getItem/setItem in try/catch for SSR safety, 'use client' directive, initial visible=false with useEffect hydration check, dismiss persists to localStorage
+  - Layout footer -- global disclaimer "Data sourced from open-source intelligence. Not affiliated with any government. For informational purposes only." with link to /about#disclaimers
+  - Metadata -- OG (title, description, type website, siteName, locale en_US), Twitter card (summary), metadataBase from NEXT_PUBLIC_SITE_URL or livestrikemap.netlify.app, favicon.svg icon
+  - Service worker -- STATIC_CACHE 'lsm-static-v1' with cache-first for .js/.css/.woff2/.png/.svg/.ico/.webp, API_CACHE 'lsm-api-v1' with stale-while-revalidate for /api/health and /api/summaries (5min TTL), push notification display with actions, notificationclick with map navigation, skipWaiting on install, old cache cleanup on activate
+  - Bundle analyzer -- @next/bundle-analyzer in next.config.js with ANALYZE=true toggle, analyze script in package.json
+  - Performance memoization -- useMemo/useCallback used in 21 components across map/feed/analytics/timeline/alerts/dashboard/infrastructure; React.memo reverted from EventMarker (SWC parse issue) but internal memoization sufficient
+  - .gitignore -- has .netlify, does NOT have .vercel (correct for Netlify deployment)
+  - No issues found -- Phase 9 code is structurally correct, deployment-ready, and all quality checks pass
 
 ---
 
