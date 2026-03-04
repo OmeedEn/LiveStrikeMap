@@ -18,6 +18,7 @@ import { geocode } from './geocoder';
 import { checkDuplicate, incrementCorroboration } from './deduplicator';
 import { calculateConfidence, assessTextQuality, isRecent } from './confidence';
 import { extractEventData } from './nlp-extractor';
+import { broadcastPushNotification } from '../jobs/push-broadcaster';
 import type { RawEvent } from './index';
 // ---------------------------------------------------------------------------
 // Types
@@ -260,6 +261,27 @@ export async function processRawEvents(rawEvents: RawEvent[]): Promise<PipelineR
         confidence: confidence.toFixed(4),
         eventType,
       });
+
+      // ------------------------------------------------------------------
+      // Step 6: Push notification for high-confidence critical/high events
+      // ------------------------------------------------------------------
+      if (confidence > 0.7) {
+        broadcastPushNotification({
+          id: raw.sourceId || `${eventType}-${Date.now()}`,
+          event_type: eventType,
+          location_name: geo.locationName,
+          country: geo.country,
+          description,
+          confidence_score: confidence,
+          latitude: geo.latitude,
+          longitude: geo.longitude,
+        }).catch((pushErr) => {
+          // Push notification failure should not affect the pipeline
+          logger.error('Push notification broadcast failed', pushErr, {
+            sourceId: raw.sourceId,
+          });
+        });
+      }
     } catch (error) {
       result.failed++;
       const msg = error instanceof Error ? error.message : String(error);

@@ -7,7 +7,12 @@
  */
 
 import { logger } from '../lib/logger';
-import { pollGdelt, pollAcled, pollNasaFirms, pollRSSFeeds, pollIoda, pollCloudflare, pollUcdp } from '../pollers';
+import {
+  pollGdelt, pollAcled, pollNasaFirms, pollRSSFeeds,
+  pollIoda, storeIodaStatus,
+  pollCloudflare, storeCloudflareStatus,
+  pollUcdp,
+} from '../pollers';
 import { processRawEvents } from '../processing';
 
 /** Job: Fetch and process GDELT events */
@@ -86,24 +91,30 @@ export async function jobRssFeeds(): Promise<void> {
   }
 }
 
-/** Job: Fetch IODA internet outage data */
+/** Job: Fetch IODA internet outage data and store in infrastructure_status */
 export async function jobIoda(): Promise<void> {
-  const result = await pollIoda();
-  logger.info('IODA job result', {
-    source: result.source,
-    eventsFound: result.eventsFound,
-    duration: result.duration,
-  });
+  const statuses = await pollIoda();
+  logger.info('IODA job polled', { statusCount: statuses.length });
+
+  if (statuses.length > 0) {
+    await storeIodaStatus(statuses);
+    logger.info('IODA job complete', {
+      countries: statuses.map((s) => `${s.countryCode}:${s.status}`),
+    });
+  }
 }
 
-/** Job: Fetch Cloudflare Radar traffic data */
+/** Job: Fetch Cloudflare Radar traffic data and store in infrastructure_status */
 export async function jobCloudflare(): Promise<void> {
-  const result = await pollCloudflare();
-  logger.info('Cloudflare Radar job result', {
-    source: result.source,
-    eventsFound: result.eventsFound,
-    duration: result.duration,
-  });
+  const statuses = await pollCloudflare();
+  logger.info('Cloudflare Radar job polled', { statusCount: statuses.length });
+
+  if (statuses.length > 0) {
+    await storeCloudflareStatus(statuses);
+    logger.info('Cloudflare Radar job complete', {
+      countries: statuses.map((s) => `${s.countryCode}:${s.status}`),
+    });
+  }
 }
 
 /** Job: Fetch UCDP conflict dataset updates */

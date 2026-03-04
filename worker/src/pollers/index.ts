@@ -2,8 +2,10 @@
  * Barrel export for all OSINT data pollers.
  * Each poller fetches data from a specific source and returns normalized events.
  *
- * Implemented: GDELT (Task 3.2), ACLED (Task 3.3), NASA FIRMS (Task 3.4), RSS (Task 5.2), Telegram (Task 5.1)
- * Stubs remaining: IODA, Cloudflare, UCDP
+ * Implemented: GDELT (Task 3.2), ACLED (Task 3.3), NASA FIRMS (Task 3.4),
+ *              RSS (Task 5.2), Telegram (Task 5.1),
+ *              IODA (Task 7.3), Cloudflare Radar (Task 7.3)
+ * Stubs remaining: UCDP
  */
 
 import { logger } from '../lib/logger';
@@ -37,17 +39,12 @@ export {
   getTelegramStatus,
 } from './telegram';
 
-/** Stub: Poll IODA for internet outages */
-export async function pollIoda(): Promise<PollResult> {
-  logger.debug('IODA poller stub called');
-  return { source: 'ioda', eventsFound: 0, eventsNew: 0, duration: 0, errors: [] };
-}
+/** Re-export the real IODA poller */
+export { pollIODA as pollIoda, storeInfraStatus as storeIodaStatus } from './ioda';
+export type { InfraStatus } from './ioda';
 
-/** Stub: Poll Cloudflare Radar for traffic anomalies */
-export async function pollCloudflare(): Promise<PollResult> {
-  logger.debug('Cloudflare Radar poller stub called');
-  return { source: 'cloudflare', eventsFound: 0, eventsNew: 0, duration: 0, errors: [] };
-}
+/** Re-export the real Cloudflare Radar poller */
+export { pollCloudflareRadar as pollCloudflare, storeCloudflareStatus } from './cloudflare-radar';
 
 /** Stub: Poll UCDP for conflict dataset updates */
 export async function pollUcdp(): Promise<PollResult> {
