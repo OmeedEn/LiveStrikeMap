@@ -1,0 +1,123 @@
+"use client";
+
+import { useState, useCallback, useEffect } from "react";
+import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
+import { MapContainer } from "@/components/map";
+import { MOCK_EVENTS, getMockStats } from "@/lib/mock-data";
+
+interface Layer {
+  id: string;
+  label: string;
+  color: string;
+  active: boolean;
+}
+
+const initialLayers: Layer[] = [
+  {
+    id: "missile_strike",
+    label: "Missile Strike",
+    color: "#ef4444",
+    active: true,
+  },
+  { id: "drone_strike", label: "Drone Strike", color: "#f97316", active: true },
+  {
+    id: "missile_launch",
+    label: "Missile Launch",
+    color: "#eab308",
+    active: true,
+  },
+  { id: "drone_launch", label: "Drone Launch", color: "#3b82f6", active: true },
+  { id: "interception", label: "Interception", color: "#22c55e", active: true },
+  {
+    id: "military_base",
+    label: "Military Base",
+    color: "#6b7280",
+    active: true,
+  },
+  {
+    id: "troop_movement",
+    label: "Troop Movement",
+    color: "#a855f7",
+    active: true,
+  },
+  {
+    id: "infrastructure_hit",
+    label: "Infrastructure",
+    color: "#06b6d4",
+    active: true,
+  },
+];
+
+export default function Home() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [layers, setLayers] = useState<Layer[]>(initialLayers);
+  const [isMobile, setIsMobile] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+
+  const stats = getMockStats();
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => !prev);
+  }, []);
+
+  const closeSidebar = useCallback(() => {
+    setSidebarOpen(false);
+  }, []);
+
+  const toggleLayer = useCallback((id: string) => {
+    setLayers((prev) =>
+      prev.map((layer) =>
+        layer.id === id ? { ...layer, active: !layer.active } : layer
+      )
+    );
+  }, []);
+
+  return (
+    <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
+      {/* Top navigation bar */}
+      <TopBar stats={stats} threatLevel="LOW" isConnected={false} />
+
+      {/* Main content area — fills space between top bar (48px), bottom bar (56px) */}
+      <main
+        className="absolute bottom-14 left-0 top-12 overflow-hidden transition-all duration-300"
+        style={{
+          right: sidebarOpen && !isMobile ? "380px" : "0px",
+        }}
+      >
+        {/* Tactical Leaflet map */}
+        <MapContainer
+          events={MOCK_EVENTS}
+          selectedEvent={selectedEvent}
+          onEventSelect={setSelectedEvent}
+        />
+      </main>
+
+      {/* Right sidebar for event feed */}
+      <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} eventCount={0}>
+        {/* Placeholder feed items */}
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="mb-3 h-8 w-8 rounded-full border border-tactical-green/20 bg-tactical-bg-card" />
+          <p className="font-rajdhani text-sm font-medium text-tactical-muted">
+            No events yet
+          </p>
+          <p className="mt-1 font-jetbrains text-[10px] text-tactical-muted/60">
+            AWAITING DATA FEED
+          </p>
+        </div>
+      </Sidebar>
+
+      {/* Mobile overlay backdrop */}
+      <MobileOverlay isVisible={sidebarOpen} onClose={closeSidebar} />
+
+      {/* Bottom control bar */}
+      <BottomBar layers={layers} onToggleLayer={toggleLayer} />
+    </div>
+  );
+}
