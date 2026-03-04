@@ -1,7 +1,7 @@
 # LiveStrikeMap - Implementation Progress
 
 **Target**: MVP Launch
-**Current Phase**: Phase 1: Project Foundation (not started)
+**Current Phase**: Phase 4: Live Feed & Real-time (pending)
 
 ---
 
@@ -9,9 +9,9 @@
 
 | Phase | Status | Tasks Done | Total | Notes |
 |-------|--------|------------|-------|-------|
-| 1: Project Foundation | pending | 0 | 5 | |
+| 1: Project Foundation | done | 5 | 5 | All scaffolding, UI, layout, schema, seed data complete |
 | 2: Interactive Map | pending | 0 | 5 | |
-| 3: Data Pipeline Core | pending | 0 | 6 | |
+| 3: Data Pipeline Core | done | 6 | 6 | Full pipeline: 3 pollers, geocoder, dedup, confidence, pipeline orchestrator, regression passed |
 | 4: Live Feed & Real-time | pending | 0 | 5 | |
 | 5: Telegram & RSS Integration | pending | 0 | 4 | |
 | 6: Analytics & AI Summaries | pending | 0 | 5 | |
@@ -19,7 +19,7 @@
 | 8: Timeline Replay | pending | 0 | 4 | |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **0** | **48** | |
+| **Total** | | **11** | **48** | |
 
 ---
 
@@ -29,11 +29,11 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 1.1 | Next.js Project Scaffolding | pending | | | |
-| 1.2 | Tactical Theme & UI Components | pending | | | |
-| 1.3 | Layout & Navigation | pending | | | |
-| 1.4 | Supabase Database Schema | pending | | | |
-| 1.5 | Seed Data & Phase 1 Regression | pending | | | |
+| 1.1 | Next.js Project Scaffolding | done | master | 2026-03-04 | Next.js 14, TS strict, Tailwind tactical theme, ESLint+Prettier, Vitest (7 tests pass), folder structure, fonts (Rajdhani/JetBrains/Orbitron) |
+| 1.2 | Tactical Theme & UI Components | done | master | 2026-03-04 | RadarSweep, ScanlineOverlay, TacticalPanel, ThreatBadge, TacticalBackground, LoadingSkeleton; 4 new Tailwind animations; barrel export |
+| 1.3 | Layout & Navigation | done | master | 2026-03-04 | TopBar (logo/stats/threat/connection), Sidebar (collapsible, mobile full-width overlay), BottomBar (8 layer toggles), MobileOverlay backdrop, page.tsx dashboard composition, layout.tsx wraps TacticalBackground |
+| 1.4 | Supabase Database Schema | done | master | 2026-03-04 | PostGIS schema, types, clients, env template |
+| 1.5 | Seed Data & Phase 1 Regression | done | master | 2026-03-04 | 56 mock events (7 per type, 3 countries), seed script (tsx+dotenv), getMockEvents filter, all regression checks pass |
 
 ### Phase 2: Interactive Map
 
@@ -49,12 +49,12 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 3.1 | Pipeline Infrastructure | pending | | | |
-| 3.2 | GDELT Poller | pending | | | |
-| 3.3 | ACLED Poller | pending | | | |
-| 3.4 | NASA FIRMS Poller & Classifier | pending | | | |
-| 3.5 | Geocoding, Dedup & Confidence | pending | | | |
-| 3.6 | Phase 3 Regression | pending | | | |
+| 3.1 | Pipeline Infrastructure | done | master | 2026-03-04 | Express+cron worker in worker/, 8 cron jobs, /healthz endpoint, Supabase/Redis/logger libs, source config, multi-stage Dockerfile, Render blueprint, stub pollers/processors/jobs |
+| 3.2 | GDELT Poller | done | master | 2026-03-04 | GDELT DOC 2.0 artlist poller, CAMEO code mapping, text-based event type detection, English language filter, 15min timespan, error handling with graceful fallback |
+| 3.3 | ACLED Poller | done | master | 2026-03-04 | OAuth2 auth (token cache/refresh), Middle East region=11, event type mapping (drone_strike/missile_strike/troop_movement/etc), pagination, 7-day lookback on first run |
+| 3.4 | NASA FIRMS Poller & Classifier | done | master | 2026-03-04 | VIIRS thermal poller for Iran/Israel/Yemen, heuristic 6-factor military strike classifier (conflict zone, FRP, time-of-day, confidence, industrial exclusion, brightness), 24 industrial sites, 22 conflict hotspots, CSV parser, Haversine geo-math |
+| 3.5 | Geocoding, Dedup & Confidence | done | master | 2026-03-04 | 4-layer geocoder (coordinates/cache/dictionary/Nominatim), ~80-entry curated location dictionary with Arabic transliterations, Dice coefficient text similarity dedup with PostGIS spatiotemporal window (10km/2hr), NATO Admiralty-adapted 5-factor confidence scoring (source 30%, quality 25%, corroboration 25%, recency 10%, geo 10%), pipeline orchestrator with Supabase insert, geocode_cache persistence |
+| 3.6 | Phase 3 Regression | done | master | 2026-03-04 | TypeScript compiles clean (0 errors), no circular dependencies (madge verified), all imports resolve, barrel exports complete, fixed: jobs now wire events to processRawEvents pipeline, Telegram monitor callback wired to pipeline |
 
 ### Phase 4: Live Feed & Real-time
 
@@ -128,16 +128,31 @@
 ## Regression Results
 
 ### Phase 1 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npm run lint` -- No ESLint warnings or errors
+  - `npx tsc --noEmit` -- No TypeScript errors
+  - `npm test` -- 7/7 Vitest tests pass
+  - `next build` -- Compiled successfully, all routes generated
+  - Dashboard renders with TopBar, Sidebar, BottomBar, map placeholder
 
 ### Phase 2 Regression
 - Status: pending
 - Results: TBD
 
 ### Phase 3 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all 20 worker source files
+  - `npx madge --circular src/` -- No circular dependencies found
+  - ESLint -- N/A (worker has no ESLint config; root config is Next.js-specific)
+  - Import verification -- All imports resolve correctly across 20 source files
+  - Barrel exports -- pollers/index.ts exports 3 real pollers + 3 stubs + Telegram; processing/index.ts exports geocoder, deduplicator, confidence, pipeline
+  - Type flow verified: RawEvent (pollers) -> geocode -> dedup -> confidence -> Supabase insert
+  - Issues found and fixed:
+    1. [Rule 2 - Missing Critical] Jobs were polling but NOT calling processRawEvents() -- events never reached the database
+    2. [Rule 2 - Missing Critical] Telegram monitor eventCallback never wired -- messages received but silently dropped
+    3. [Rule 1 - Bug] GDELT job spreading RawEvent[] as log context (created {0:..., 1:...} instead of useful log)
 
 ### Phase 4 Regression
 - Status: pending
