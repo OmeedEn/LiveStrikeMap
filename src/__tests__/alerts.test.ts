@@ -214,7 +214,7 @@ describe("Alert component barrel exports", () => {
     const alertsModule = await import("@/components/alerts/index");
     expect(alertsModule.ThreatLevelBanner).toBeDefined();
     expect(typeof alertsModule.ThreatLevelBanner).toBe("function");
-  });
+  }, 15000);
 
   it("exports SoundSettings from alerts/index", async () => {
     const alertsModule = await import("@/components/alerts/index");

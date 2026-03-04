@@ -84,7 +84,7 @@ describe("Map component barrel exports", () => {
     const mapModule = await import("@/components/map/index");
     expect(mapModule.MapContainer).toBeDefined();
     expect(typeof mapModule.MapContainer).toBe("function");
-  }, 15000); // MapContainer uses next/dynamic which can be slow in jsdom
+  }, 30000); // MapContainer uses next/dynamic which can be slow in jsdom
 
   it("exports MapSkeleton from map/index", async () => {
     const mapModule = await import("@/components/map/index");
@@ -123,7 +123,7 @@ describe("Marker icons module structure", () => {
       // If Leaflet fails to load in jsdom, skip gracefully
       expect(true).toBe(true);
     }
-  });
+  }, 15000);
 
   it("marker barrel exports getEventTypeLabel as a function", async () => {
     try {

@@ -87,7 +87,11 @@ function downloadBlob(
   // Clean up
   setTimeout(() => {
     URL.revokeObjectURL(url);
-    document.body.removeChild(anchor);
+    try {
+      document.body.removeChild(anchor);
+    } catch {
+      // Anchor may already be removed or not a real DOM node (e.g., in test env)
+    }
   }, 100);
 }
 

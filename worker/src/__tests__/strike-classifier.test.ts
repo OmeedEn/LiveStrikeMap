@@ -10,7 +10,6 @@ import {
   classifyThermalAnomaly,
   nearestHotspotName,
   type ThermalDetection,
-  type ClassificationResult,
 } from '../utils/strike-classifier';
 
 // ---------------------------------------------------------------------------

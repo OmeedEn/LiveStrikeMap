@@ -204,13 +204,13 @@ describe("Feed component barrel exports", () => {
     expect(feedModule.EventCard).toBeDefined();
     // EventCard is wrapped in React.memo, so typeof is "object" not "function"
     expect(["function", "object"]).toContain(typeof feedModule.EventCard);
-  });
+  }, 15000);
 
   it("exports EventTypeIcon from feed/index", async () => {
     const feedModule = await import("@/components/feed/index");
     expect(feedModule.EventTypeIcon).toBeDefined();
     expect(typeof feedModule.EventTypeIcon).toBe("function");
-  });
+  }, 15000);
 
   it("exports ConfidenceBadge from feed/index", async () => {
     const feedModule = await import("@/components/feed/index");

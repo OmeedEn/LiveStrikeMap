@@ -109,7 +109,7 @@ describe("exportToCSV", () => {
     const events = [makeEvent({ description: "City A, City B" })];
     exportToCSV(events, "test");
     expect(mockCreateObjectURL).toHaveBeenCalled();
-    const blobArg = mockCreateObjectURL.mock.calls[0][0];
+    const blobArg = (mockCreateObjectURL.mock.calls as unknown[][])[0][0];
     expect(blobArg).toBeInstanceOf(Blob);
   });
 
@@ -152,7 +152,7 @@ describe("exportToJSON", () => {
     const events = [makeEvent(), makeEvent({ id: "test-id-002" })];
     exportToJSON(events, "test");
     expect(mockCreateObjectURL).toHaveBeenCalled();
-    const blobArg = mockCreateObjectURL.mock.calls[0][0];
+    const blobArg = (mockCreateObjectURL.mock.calls as unknown[][])[0][0];
     expect(blobArg).toBeInstanceOf(Blob);
   });
 });
