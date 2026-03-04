@@ -1,7 +1,7 @@
 # LiveStrikeMap - Implementation Progress
 
 **Target**: MVP Launch
-**Current Phase**: Phase 7: Alerts & Infrastructure (pending)
+**Current Phase**: Phase 8: Timeline Replay (in progress)
 
 ---
 
@@ -15,11 +15,11 @@
 | 4: Live Feed & Real-time | done | 5 | 5 | Realtime subscription, event feed, click-to-zoom, filtering, regression passed |
 | 5: Telegram & RSS Integration | done | 4 | 4 | GramJS Telegram monitor (5 OSINT channels), RSS poller (5 feeds), Claude NLP extraction, pipeline integration, regression passed |
 | 6: Analytics & AI Summaries | done | 5 | 5 | Stats bar, analytics page (5 Recharts charts), AI situation summaries (Claude Haiku), data export (CSV/JSON), regression passed |
-| 7: Alerts & Infrastructure | pending | 0 | 5 | |
+| 7: Alerts & Infrastructure | done | 5 | 5 | Push notifications (VAPID/SW), sound alerts (Web Audio, 5 tiers), IODA+Cloudflare infra monitoring, threat level engine, regression passed |
 | 8: Timeline Replay | pending | 0 | 4 | |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **30** | **48** | |
+| **Total** | | **35** | **48** | |
 
 ---
 
@@ -89,11 +89,11 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 7.1 | Push Notification System | pending | | | |
-| 7.2 | Sound Alert System | pending | | | |
-| 7.3 | Infrastructure Monitoring | pending | | | |
-| 7.4 | Threat Level Engine | pending | | | |
-| 7.5 | Phase 7 Regression | pending | | | |
+| 7.1 | Push Notification System | done | master | 2026-03-04 | Service worker (public/sw.js), VAPID key generator script, useNotifications hook (subscribe/unsubscribe), /api/subscribe route (POST upsert, DELETE), NotificationPrompt UI component, push-broadcaster worker job (severity gating, subscription cleanup, failure tracking), pipeline integration (Step 6 in processRawEvents) |
+| 7.2 | Sound Alert System | done | master | 2026-03-04 | TacticalSoundGenerator class (Web Audio API, 5 severity tiers: critical siren, high ascending beep, medium double tone, low chime, info tick), 10s cooldown per tier, useSoundAlerts hook (event classification, confidence promotion/demotion, localStorage persistence), SoundSettings panel (toggle, volume slider, min severity selector, test buttons), TopBar sound toggle integration |
+| 7.3 | Infrastructure Monitoring | done | master | 2026-03-04 | IODA poller (internet connectivity for IR/IL/YE, BGP/merit-nt/active data sources, traffic percentage to status mapping), Cloudflare Radar poller (outage annotations, severity mapping, graceful API key fallback), storeInfraStatus/storeCloudflareStatus DB upsert, ConnectivityStatus component (flag emoji, status dot with pulse, traffic %), InfraPanel (Supabase fetch with mock fallback, 5min auto-refresh, TacticalPanel alert variant), pollers/index.ts exports, jobs registered at */5 cron |
+| 7.4 | Threat Level Engine | done | master | 2026-03-04 | useThreatLevel hook (delegates computation to useEventStats, escalation detection via THREAT_RANK comparison, de-escalation tracking, dismiss-aware banner), ThreatLevelBanner component (CRITICAL: flashing red CSS animation, HIGH: orange gradient, events/hr counter, escalation message, dismissable), integrated into page.tsx above TopBar, sound trigger on escalation |
+| 7.5 | Phase 7 Regression | done | master | 2026-03-04 | tsc clean (frontend+worker), next build passes (10 pages including /api/subscribe dynamic), no circular deps (madge verified), fixed: missing alerts/index.ts barrel export, all Phase 7 flows verified |
 
 ### Phase 8: Timeline Replay
 
@@ -204,8 +204,23 @@
   - No issues found -- Phase 6 code is structurally correct and type-safe
 
 ### Phase 7 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all frontend source files
+  - `npx tsc --noEmit` (worker) -- Zero TypeScript errors across all worker source files
+  - `npm run build` -- Compiled successfully, all 10 pages generated (/, /_not-found, /about, /analytics, /api/health, /api/subscribe [dynamic], /api/summaries, /timeline)
+  - `npx madge --circular src/` -- No circular dependencies found (frontend + worker)
+  - Push notification flow verified -- event insert -> pipeline Step 6 calls broadcastPushNotification() for confidence > 0.7 -> severity gating (critical/high only) -> web-push sendNotification() to all subscriptions -> subscription cleanup (404/410 expired, failure counter increment) -> service worker push handler -> notification display with click-to-focus
+  - Sound alert flow verified -- new event via EventContext -> useSoundAlerts classifyEvent() (8 event types mapped to 5 severity tiers, confidence promotion/demotion) -> meetsThreshold check -> TacticalSoundGenerator.play() with 10s per-tier cooldown -> Web Audio API synthesis (sawtooth siren, square beeps, triangle tones, sine chimes)
+  - Infrastructure monitoring verified -- IODA poller (BGP/merit-nt/active source priority, 30min window, traffic % to normal/degraded/disrupted/offline) + Cloudflare Radar poller (outage annotations, active filter, worst-severity aggregation) -> storeInfraStatus/storeCloudflareStatus upsert -> infrastructure_status table -> InfraPanel fetches with Supabase client (mock fallback) -> ConnectivityStatus cards (flag, status dot with pulse, traffic %, timeAgo) -> TacticalPanel alert variant when any country non-normal
+  - Threat level flow verified -- useEventStats computes eventsPerHour (1hr rolling window) -> computeThreatLevel (LOW 0-1, MEDIUM 2-4, HIGH 5-9, CRITICAL 10+) -> useThreatLevel detects escalation via THREAT_RANK comparison -> shows ThreatLevelBanner (CRITICAL: flashing red animation, HIGH: orange gradient) -> dismissable, re-appears on escalation -> sound trigger via getSoundGenerator on escalation
+  - Worker job registration -- IODA and Cloudflare jobs registered at '*/5 * * * *' (every 5 minutes) in scheduler.ts
+  - Database schema -- push_subscriptions table (endpoint unique, keys JSONB, consecutive_failures, RLS policies) and infrastructure_status table (country/service_type/data_source unique, traffic_percentage, RLS policies) defined in supabase-schema.sql
+  - Barrel exports -- alerts/index.ts exports NotificationPrompt + SoundSettings + ThreatLevelBanner; infrastructure/index.ts exports ConnectivityStatus + InfraPanel; pollers/index.ts exports pollIoda + storeIodaStatus + pollCloudflare + storeCloudflareStatus
+  - Issues found and fixed:
+    1. [Rule 2 - Missing Critical] src/components/alerts/index.ts barrel export was missing -- page.tsx imported NotificationPrompt from @/components/alerts but the index.ts file was never committed to git. Created barrel export with all 3 alert components.
+    2. [Rule 1 - Bug] feed/index.ts was missing FilterBar export -- added to barrel
+    3. [Style] EventContext.tsx and useRealtimeEvents.ts had prettier formatting inconsistencies -- auto-formatted
 
 ### Phase 8 Regression
 - Status: pending
