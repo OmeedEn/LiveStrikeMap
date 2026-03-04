@@ -1,7 +1,7 @@
 # LiveStrikeMap - Implementation Progress
 
 **Target**: MVP Launch
-**Current Phase**: Phase 6: Analytics & AI Summaries (pending)
+**Current Phase**: Phase 6: Analytics & AI Summaries (in progress)
 
 ---
 
@@ -10,16 +10,16 @@
 | Phase | Status | Tasks Done | Total | Notes |
 |-------|--------|------------|-------|-------|
 | 1: Project Foundation | done | 5 | 5 | All scaffolding, UI, layout, schema, seed data complete |
-| 2: Interactive Map | pending | 0 | 5 | |
+| 2: Interactive Map | in progress | 4 | 5 | Leaflet map, markers, clustering, heatmap, flight paths, popups done; regression pending |
 | 3: Data Pipeline Core | done | 6 | 6 | Full pipeline: 3 pollers, geocoder, dedup, confidence, pipeline orchestrator, regression passed |
-| 4: Live Feed & Real-time | pending | 0 | 5 | |
+| 4: Live Feed & Real-time | done | 5 | 5 | Realtime subscription, event feed, click-to-zoom, filtering, regression passed |
 | 5: Telegram & RSS Integration | done | 4 | 4 | GramJS Telegram monitor (5 OSINT channels), RSS poller (5 feeds), Claude NLP extraction, pipeline integration, regression passed |
-| 6: Analytics & AI Summaries | pending | 0 | 5 | |
+| 6: Analytics & AI Summaries | in progress | 1 | 5 | Stats bar with animated counters done |
 | 7: Alerts & Infrastructure | pending | 0 | 5 | |
 | 8: Timeline Replay | pending | 0 | 4 | |
 | 9: Deployment & Polish | pending | 0 | 5 | |
 | 10: E2E Testing | pending | 0 | 4 | |
-| **Total** | | **15** | **48** | |
+| **Total** | | **25** | **48** | |
 
 ---
 
@@ -39,10 +39,10 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 2.1 | Leaflet Map Setup | pending | | | |
-| 2.2 | Custom Event Markers | pending | | | |
-| 2.3 | Marker Clustering & Heatmap | pending | | | |
-| 2.4 | Flight Paths & Popups | pending | | | |
+| 2.1 | Leaflet Map Setup | done | master | 2026-03-04 | react-leaflet MapContainer, CartoDB Dark Matter tiles, dynamic import (ssr:false), dark theme style injection, InvalidateSize helper, ZoomControl, MapSkeleton loading state |
+| 2.2 | Custom Event Markers | done | master | 2026-03-04 | 8 SVG DivIcon factories per event type (starburst/diamond/triangle/shield/square/arrow/hexagon), color-coded per D32, selected/new state variants, MarkerStyles.css animations, EventMarker component with popup integration |
+| 2.3 | Marker Clustering & Heatmap | done | master | 2026-03-04 | Supercluster-based ClusterLayer with useSupercluster hook, cluster expansion on click, HeatmapLayer with leaflet.heat, configurable radius/blur/gradient |
+| 2.4 | Flight Paths & Popups | done | master | 2026-03-04 | FlightPath component with quadratic Bezier arc interpolation, animated dashed lines, missile/drone type styling, EventPopup tactical-themed popup with event details, trajectory.ts EWKT parser |
 | 2.5 | Phase 2 Regression | pending | | | |
 
 ### Phase 3: Data Pipeline Core
@@ -60,11 +60,11 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 4.1 | Supabase Realtime Integration | pending | | | |
-| 4.2 | Event Feed Sidebar | pending | | | |
-| 4.3 | Click-to-Zoom & Map-Feed Sync | pending | | | |
-| 4.4 | Event Filtering | pending | | | |
-| 4.5 | Phase 4 Regression | pending | | | |
+| 4.1 | Supabase Realtime Integration | done | master | 2026-03-04 | useRealtimeEvents hook (postgres_changes INSERT subscription), EventContextProvider (shared state for map+feed), useConnectionStatus convenience hook, transformRow DB mapper, mock data fallback, gap-fill on reconnect, MAX_EVENTS=500 |
+| 4.2 | Event Feed Sidebar | done | master | 2026-03-04 | EventFeed (scrollable card list, auto-scroll toggle, N-new-events banner), EventCard (memo, color-coded left border, truncated description, relative time, ref registration), EventTypeIcon (inline SVG circles), ConfidenceBadge (HIGH/MED/LOW/UNVER color tiers), feed barrel export |
+| 4.3 | Click-to-Zoom & Map-Feed Sync | done | master | 2026-03-04 | MapFlyTo inner component (flyTo on selectedEvent change), scroll-to-card in EventFeed (cardRefs Map + scrollIntoView), bidirectional selection tracking (selectionSourceRef prevents double-scroll), useMapNavigation hook (ref-based map control) |
+| 4.4 | Event Filtering | done | master | 2026-03-04 | useEventFilters hook (types/countries/confidence/dateRange), filterEvents pure function, URL query param sync (router.replace), FilterBar component (event type chips, country chips, confidence slider, date presets 24H/7D/30D/ALL, clear all), single filteredEvents source for both map and feed |
+| 4.5 | Phase 4 Regression | done | master | 2026-03-04 | Full regression passed: tsc zero errors (frontend+worker), no circular deps (madge verified), EventContext provides to both map and feed, filters apply to both simultaneously, click-to-zoom bidirectional, URL params sync, all imports resolve, no issues found |
 
 ### Phase 5: Telegram & RSS Integration
 
@@ -79,7 +79,7 @@
 
 | Task | Title | Status | Branch | Date | Notes |
 |------|-------|--------|--------|------|-------|
-| 6.1 | Stats Bar (Top Bar Live Stats) | pending | | | |
+| 6.1 | Stats Bar (Top Bar Live Stats) | done | master | 2026-03-04 | useEventStats hook (24h rolling stats, 1hr threat level), StatsBar component (animated counters: Total/Missiles/Drones/Intercept), AnimatedCounter with spring animation, TopBar refactored to use useEventStats internally, threat badge (LOW/MED/HIGH/CRIT) with events/hr |
 | 6.2 | Analytics Page Charts | pending | | | |
 | 6.3 | AI Situation Summaries | pending | | | |
 | 6.4 | Data Export | pending | | | |
@@ -155,8 +155,18 @@
     3. [Rule 1 - Bug] GDELT job spreading RawEvent[] as log context (created {0:..., 1:...} instead of useful log)
 
 ### Phase 4 Regression
-- Status: pending
-- Results: TBD
+- Status: passed (2026-03-04)
+- Results:
+  - `npx tsc --noEmit` -- Zero TypeScript errors across all frontend source files
+  - `npx tsc --noEmit` (worker) -- Zero TypeScript errors across all worker source files
+  - `npx madge --circular src/` -- No circular dependencies found
+  - EventContext data flow -- EventContextProvider wraps page; useEventContext provides events to both map (via MapContainer) and feed (via EventFeed)
+  - Filter integration -- useEventFilters produces single filteredEvents array consumed by both MapContainer and EventFeed; FilterBar controls types/countries/confidence/dateRange
+  - Click-to-zoom bidirectional -- Feed-to-map: onEventClick -> setSelectedEvent -> MapFlyTo calls map.flyTo(); Map-to-feed: onEventSelect -> setSelectedEvent -> EventFeed scrolls to card via cardRefs + scrollIntoView; selectionSourceRef prevents double-scroll
+  - URL query param sync -- useEventFilters reads searchParams on mount (paramsToFilters), writes on change (filtersToParams + router.replace); supports types, countries, confidence, from, to
+  - Barrel exports complete -- feed/index.ts exports EventFeed, EventCard, EventTypeIcon, ConfidenceBadge, FilterBar; map/index.ts exports MapContainer, MapSkeleton
+  - All imports resolve -- cross-component imports (MarkerIcons from feed, types from database.ts, formatters, trajectory utils) all correct
+  - No issues found -- Phase 4 code is structurally correct and type-safe
 
 ### Phase 5 Regression
 - Status: passed (2026-03-04)

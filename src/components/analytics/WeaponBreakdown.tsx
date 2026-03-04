@@ -1,0 +1,116 @@
+"use client";
+
+import { useMemo } from "react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from "recharts";
+import { getWeaponData, type TimeRange } from "@/lib/analytics-queries";
+
+interface WeaponBreakdownProps {
+  range: TimeRange;
+}
+
+// Color gradient for weapon bars (tactical palette)
+const WEAPON_COLORS = [
+  "#ef4444",
+  "#f97316",
+  "#eab308",
+  "#22c55e",
+  "#3b82f6",
+  "#a855f7",
+  "#06b6d4",
+  "#64748b",
+];
+
+interface TooltipPayloadEntry {
+  value: number;
+  payload: { weapon: string; count: number };
+}
+
+function CustomTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: TooltipPayloadEntry[];
+}) {
+  if (!active || !payload?.length) return null;
+
+  const data = payload[0].payload;
+
+  return (
+    <div className="border border-tactical-green/30 bg-tactical-bg/95 px-3 py-2 shadow-lg backdrop-blur-sm">
+      <p className="font-jetbrains text-xs text-tactical-muted">
+        {data.weapon}
+      </p>
+      <p className="font-jetbrains text-sm font-bold text-tactical-amber">
+        {data.count} events
+      </p>
+    </div>
+  );
+}
+
+export default function WeaponBreakdown({ range }: WeaponBreakdownProps) {
+  const data = useMemo(() => getWeaponData(range), [range]);
+
+  if (data.length === 0) {
+    return (
+      <div className="flex h-[300px] items-center justify-center">
+        <p className="font-jetbrains text-sm text-tactical-muted">
+          No weapon data
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-[300px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={data}
+          margin={{ top: 10, right: 10, left: 0, bottom: 40 }}
+        >
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="rgba(34, 197, 94, 0.08)"
+            vertical={false}
+          />
+          <XAxis
+            dataKey="weapon"
+            stroke="#64748b"
+            tick={{ fill: "#64748b", fontSize: 10, fontFamily: "monospace" }}
+            tickLine={false}
+            axisLine={{ stroke: "rgba(34, 197, 94, 0.15)" }}
+            angle={-30}
+            textAnchor="end"
+            interval={0}
+          />
+          <YAxis
+            stroke="#64748b"
+            tick={{ fill: "#64748b", fontSize: 10, fontFamily: "monospace" }}
+            tickLine={false}
+            axisLine={{ stroke: "rgba(34, 197, 94, 0.15)" }}
+            allowDecimals={false}
+          />
+          <Tooltip content={<CustomTooltip />} />
+          <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={40}>
+            {data.map((_entry, index) => (
+              <Cell
+                key={`cell-${index}`}
+                fill={WEAPON_COLORS[index % WEAPON_COLORS.length]}
+                fillOpacity={0.8}
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
