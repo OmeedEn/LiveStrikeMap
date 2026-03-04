@@ -22,6 +22,7 @@ interface MapContainerProps {
   events: ConflictEvent[];
   selectedEvent: string | null;
   onEventSelect: (_id: string) => void;
+  heatmapVisible?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -32,6 +33,7 @@ export default function MapContainerWrapper({
   events,
   selectedEvent,
   onEventSelect,
+  heatmapVisible = false,
 }: MapContainerProps) {
   return (
     <div className="h-full w-full">
@@ -39,6 +41,7 @@ export default function MapContainerWrapper({
         events={events}
         selectedEvent={selectedEvent}
         onEventSelect={onEventSelect}
+        heatmapVisible={heatmapVisible}
       />
     </div>
   );

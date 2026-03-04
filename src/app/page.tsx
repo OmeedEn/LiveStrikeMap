@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
 import { MapContainer } from "@/components/map";
+import { EventFeed } from "@/components/feed";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
 
 interface Layer {
@@ -61,9 +62,15 @@ function useEventStats() {
     let interceptions = 0;
 
     for (const e of events) {
-      if (e.event_type === "missile_strike" || e.event_type === "missile_launch") {
+      if (
+        e.event_type === "missile_strike" ||
+        e.event_type === "missile_launch"
+      ) {
         missiles++;
-      } else if (e.event_type === "drone_strike" || e.event_type === "drone_launch") {
+      } else if (
+        e.event_type === "drone_strike" ||
+        e.event_type === "drone_launch"
+      ) {
         drones++;
       } else if (e.event_type === "interception") {
         interceptions++;
@@ -86,6 +93,7 @@ function HomeContent() {
   const [layers, setLayers] = useState<Layer[]>(initialLayers);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const [heatmapActive, setHeatmapActive] = useState(false);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -110,6 +118,10 @@ function HomeContent() {
     );
   }, []);
 
+  const toggleHeatmap = useCallback(() => {
+    setHeatmapActive((prev) => !prev);
+  }, []);
+
   return (
     <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
       {/* Top navigation bar */}
@@ -127,28 +139,32 @@ function HomeContent() {
           events={events}
           selectedEvent={selectedEvent}
           onEventSelect={setSelectedEvent}
+          heatmapVisible={heatmapActive}
         />
       </main>
 
       {/* Right sidebar for event feed */}
-      <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} eventCount={0}>
-        {/* Placeholder feed items */}
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="mb-3 h-8 w-8 rounded-full border border-tactical-green/20 bg-tactical-bg-card" />
-          <p className="font-rajdhani text-sm font-medium text-tactical-muted">
-            No events yet
-          </p>
-          <p className="mt-1 font-jetbrains text-[10px] text-tactical-muted/60">
-            AWAITING DATA FEED
-          </p>
-        </div>
+      <Sidebar
+        isOpen={sidebarOpen}
+        onToggle={toggleSidebar}
+        eventCount={events.length}
+      >
+        <EventFeed
+          onEventClick={setSelectedEvent}
+          selectedEventId={selectedEvent}
+        />
       </Sidebar>
 
       {/* Mobile overlay backdrop */}
       <MobileOverlay isVisible={sidebarOpen} onClose={closeSidebar} />
 
       {/* Bottom control bar */}
-      <BottomBar layers={layers} onToggleLayer={toggleLayer} />
+      <BottomBar
+        layers={layers}
+        onToggleLayer={toggleLayer}
+        heatmapActive={heatmapActive}
+        onToggleHeatmap={toggleHeatmap}
+      />
     </div>
   );
 }
