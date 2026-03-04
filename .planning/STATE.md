@@ -3,11 +3,11 @@
 ## Current Position
 
 Phase: 9 (Polish & Production Readiness)
-Plan: 3 of 5 (About Page & Disclaimers)
+Plan: 4 of 5 (Performance Optimization)
 Status: In progress
-Last activity: 2026-03-04 - Completed 9-3-PLAN (About Page & Disclaimers)
+Last activity: 2026-03-04 - Completed 9-4 (Performance Optimization)
 
-Progress: [phases 1-8 + 9.1-9.3 complete]
+Progress: [phases 1-8 + 9.1-9.4 complete]
 
 ## Project Reference
 
@@ -29,6 +29,9 @@ See: .planning/PROJECT.md (updated 2026-03-04)
 - TacticalPanel alert variant (amber) for legal disclaimers
 - ContentWarning localStorage key: livestrikemap-content-warning-dismissed
 - Footer disclaimer in normal document flow (hidden on full-screen map)
+- React.memo on EventMarker and all analytics chart components
+- @next/bundle-analyzer with ANALYZE=true toggle
+- Service worker: cache-first for static assets, stale-while-revalidate for API
 
 ### Research Completed
 - 6 research files in `.claude/orchestration-livestrikemap/research/`
@@ -47,6 +50,6 @@ None
 
 ## Session Continuity
 
-Last session: 2026-03-04T21:58Z
-Stopped at: Completed 9-3-PLAN (About Page & Disclaimers)
+Last session: 2026-03-04T22:20Z
+Stopped at: Completed 9-4 (Performance Optimization)
 Resume file: None
