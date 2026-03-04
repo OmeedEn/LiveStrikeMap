@@ -26,7 +26,7 @@ interface EventContextValue {
   /** Error message, if any. */
   error: string | null;
   /** Manually add an event (useful for testing / dev). */
-  addEvent: (event: ConflictEvent) => void;
+  addEvent: (_event: ConflictEvent) => void;
   /** Clear the newEvent flag (after the UI has processed it). */
   clearNewEvent: () => void;
 }
@@ -42,12 +42,17 @@ const EventContext = createContext<EventContextValue | undefined>(undefined);
 // ---------------------------------------------------------------------------
 
 export function EventContextProvider({ children }: { children: ReactNode }) {
-  const { events: realtimeEvents, newEvent: realtimeNewEvent, isConnected, error } =
-    useRealtimeEvents();
+  const {
+    events: realtimeEvents,
+    newEvent: realtimeNewEvent,
+    isConnected,
+    error,
+  } = useRealtimeEvents();
 
   // Local overrides for addEvent and clearNewEvent
   const [localEvents, setLocalEvents] = useState<ConflictEvent[]>([]);
-  const [newEventOverride, setNewEventOverride] = useState<ConflictEvent | null>(null);
+  const [newEventOverride, setNewEventOverride] =
+    useState<ConflictEvent | null>(null);
   const [clearedNewEvent, setClearedNewEvent] = useState(false);
 
   // Merge local events with realtime events (local prepended)
@@ -59,7 +64,7 @@ export function EventContextProvider({ children }: { children: ReactNode }) {
   // Determine the current newEvent
   const newEvent = clearedNewEvent
     ? null
-    : newEventOverride ?? realtimeNewEvent;
+    : (newEventOverride ?? realtimeNewEvent);
 
   // Reset the cleared flag whenever a genuinely new event comes in from realtime
   const prevRealtimeNewEventRef = useRef<ConflictEvent | null>(null);
@@ -108,7 +113,9 @@ export function EventContextProvider({ children }: { children: ReactNode }) {
 export function useEventContext(): EventContextValue {
   const context = useContext(EventContext);
   if (context === undefined) {
-    throw new Error("useEventContext must be used within an EventContextProvider");
+    throw new Error(
+      "useEventContext must be used within an EventContextProvider"
+    );
   }
   return context;
 }

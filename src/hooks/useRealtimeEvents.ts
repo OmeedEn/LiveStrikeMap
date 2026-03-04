@@ -266,9 +266,7 @@ export function useRealtimeEvents(): UseRealtimeEventsReturn {
         console.error("[useRealtimeEvents] Subscription error:", err);
         if (mounted) {
           setStatus("error");
-          setError(
-            err instanceof Error ? err.message : "Failed to subscribe"
-          );
+          setError(err instanceof Error ? err.message : "Failed to subscribe");
         }
       }
     }
