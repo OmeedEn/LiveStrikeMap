@@ -6,9 +6,12 @@ import { MapContainer } from "@/components/map";
 import { EventFeed, FilterBar } from "@/components/feed";
 import { SituationSummary } from "@/components/dashboard";
 import { InfraPanel } from "@/components/infrastructure";
+import ThreatLevelBanner from "@/components/alerts/ThreatLevelBanner";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import { useSoundAlerts } from "@/hooks/useSoundAlerts";
+import { useThreatLevel } from "@/hooks/useThreatLevel";
+import { useTimeline } from "@/hooks/useTimeline";
 
 interface Layer {
   id: string;
@@ -66,6 +69,18 @@ function HomeContent() {
   const soundAlerts = useSoundAlerts(newEvent);
 
   // ---------------------------------------------------------------------------
+  // Threat level -- escalation tracking and banner visibility
+  // ---------------------------------------------------------------------------
+  const {
+    threatLevel,
+    eventsPerHour,
+    isEscalating,
+    previousLevel,
+    showBanner,
+    dismissBanner,
+  } = useThreatLevel();
+
+  // ---------------------------------------------------------------------------
   // Event filtering -- applies to BOTH map markers AND feed simultaneously
   // ---------------------------------------------------------------------------
   const {
@@ -78,6 +93,16 @@ function HomeContent() {
     clearAll,
     activeFilterCount,
   } = useEventFilters(events);
+
+  // ---------------------------------------------------------------------------
+  // Timeline replay -- event replay with playback controls and date range
+  // ---------------------------------------------------------------------------
+  const timeline = useTimeline(filteredEvents);
+
+  // Use timeline-filtered events when in replay mode, otherwise use filter-only
+  const displayEvents = timeline.isReplayMode
+    ? timeline.filteredEvents
+    : filteredEvents;
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [layers, setLayers] = useState<Layer[]>(initialLayers);
@@ -114,19 +139,31 @@ function HomeContent() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
+      {/* Threat level banner -- appears above TopBar on HIGH/CRITICAL */}
+      {showBanner && (
+        <ThreatLevelBanner
+          threatLevel={threatLevel}
+          eventsPerHour={eventsPerHour}
+          isEscalating={isEscalating}
+          previousLevel={previousLevel}
+          onDismiss={dismissBanner}
+        />
+      )}
+
       {/* Top navigation bar */}
       <TopBar isConnected={isConnected} soundAlerts={soundAlerts} />
 
-      {/* Main content area -- fills space between top bar (48px), bottom bar (56px) */}
+      {/* Main content area -- fills space between top bar (48px), bottom bar (56px + timeline ~60px) */}
       <main
-        className="absolute bottom-14 left-0 top-12 overflow-hidden transition-all duration-300"
+        className="absolute left-0 top-12 overflow-hidden transition-all duration-300"
         style={{
           right: sidebarOpen && !isMobile ? "380px" : "0px",
+          bottom: timeline.isReplayMode ? "7.5rem" : "3.5rem",
         }}
       >
-        {/* Tactical Leaflet map -- receives filtered events */}
+        {/* Tactical Leaflet map -- receives filtered/replayed events */}
         <MapContainer
-          events={filteredEvents}
+          events={displayEvents}
           selectedEvent={selectedEvent}
           onEventSelect={setSelectedEvent}
           heatmapVisible={heatmapActive}
@@ -146,7 +183,7 @@ function HomeContent() {
       <Sidebar
         isOpen={sidebarOpen}
         onToggle={toggleSidebar}
-        eventCount={filteredEvents.length}
+        eventCount={displayEvents.length}
       >
         <div className="flex h-full flex-col">
           {/* Filter controls */}
@@ -167,7 +204,7 @@ function HomeContent() {
             <EventFeed
               onEventClick={setSelectedEvent}
               selectedEventId={selectedEvent}
-              filteredEvents={filteredEvents}
+              filteredEvents={displayEvents}
               totalCount={events.length}
             />
 
@@ -188,6 +225,26 @@ function HomeContent() {
         onToggleLayer={toggleLayer}
         heatmapActive={heatmapActive}
         onToggleHeatmap={toggleHeatmap}
+        timeline={{
+          isReplayMode: timeline.isReplayMode,
+          isPlaying: timeline.isPlaying,
+          speed: timeline.speed,
+          currentTime: timeline.currentTime,
+          startTime: timeline.startTime,
+          endTime: timeline.endTime,
+          progress: timeline.progress,
+          formattedCurrentTime: timeline.formattedCurrentTime,
+          formattedStartTime: timeline.formattedStartTime,
+          formattedEndTime: timeline.formattedEndTime,
+          activePreset: timeline.activePreset,
+          events: filteredEvents,
+          onTogglePlayback: timeline.togglePlayback,
+          onCycleSpeed: timeline.cycleSpeed,
+          onExitReplay: timeline.exitReplay,
+          onTimeChange: timeline.setCurrentTime,
+          onApplyPreset: timeline.applyPreset,
+          onSetDateRange: timeline.setDateRange,
+        }}
       />
     </div>
   );
