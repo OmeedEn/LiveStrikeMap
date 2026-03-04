@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import {
   BarChart,
   Bar,
@@ -57,7 +57,9 @@ function CustomTooltip({
   );
 }
 
-export default function WeaponBreakdown({ range }: WeaponBreakdownProps) {
+const WeaponBreakdown = memo(function WeaponBreakdown({
+  range,
+}: WeaponBreakdownProps) {
   const data = useMemo(() => getWeaponData(range), [range]);
 
   if (data.length === 0) {
@@ -113,4 +115,6 @@ export default function WeaponBreakdown({ range }: WeaponBreakdownProps) {
       </ResponsiveContainer>
     </div>
   );
-}
+});
+
+export default WeaponBreakdown;

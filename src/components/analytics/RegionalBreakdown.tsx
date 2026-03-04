@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import {
   BarChart,
   Bar,
@@ -55,7 +55,9 @@ function CustomTooltip({
   );
 }
 
-export default function RegionalBreakdown({ range }: RegionalBreakdownProps) {
+const RegionalBreakdown = memo(function RegionalBreakdown({
+  range,
+}: RegionalBreakdownProps) {
   const data = useMemo(() => getRegionalData(range), [range]);
 
   // Take top 12 locations to avoid chart overcrowding
@@ -130,4 +132,6 @@ export default function RegionalBreakdown({ range }: RegionalBreakdownProps) {
       </div>
     </div>
   );
-}
+});
+
+export default RegionalBreakdown;

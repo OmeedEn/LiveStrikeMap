@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useEffect, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useEffect, useState } from "react";
 import { Marker, Tooltip } from "react-leaflet";
 import type { ConflictEvent } from "@/types/database";
 import { createEventIcon, getEventTypeLabel } from "./MarkerIcons";
@@ -37,7 +37,7 @@ interface EventMarkerProps {
 // Component
 // ---------------------------------------------------------------------------
 
-export default function EventMarker({
+const EventMarker = memo(function EventMarker({
   event,
   isSelected,
   onClick,
@@ -129,4 +129,6 @@ export default function EventMarker({
       <EventPopup event={event} />
     </Marker>
   );
-}
+});
+
+export default EventMarker;

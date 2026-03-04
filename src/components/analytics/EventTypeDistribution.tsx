@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import {
   PieChart,
   Pie,
@@ -33,9 +33,7 @@ function CustomTooltip({
 
   return (
     <div className="border border-tactical-green/30 bg-tactical-bg/95 px-3 py-2 shadow-lg backdrop-blur-sm">
-      <p className="font-jetbrains text-xs text-tactical-muted">
-        {data.label}
-      </p>
+      <p className="font-jetbrains text-xs text-tactical-muted">{data.label}</p>
       <p
         className="font-jetbrains text-sm font-bold"
         style={{ color: data.color }}
@@ -71,14 +69,14 @@ function CustomLegend({ payload }: { payload?: LegendEntry[] }) {
   );
 }
 
-export default function EventTypeDistribution({
+const EventTypeDistribution = memo(function EventTypeDistribution({
   range,
 }: EventTypeDistributionProps) {
   const data = useMemo(() => getEventTypeData(range), [range]);
 
   const total = useMemo(
     () => data.reduce((sum, d) => sum + d.count, 0),
-    [data],
+    [data]
   );
 
   if (data.length === 0) {
@@ -149,4 +147,6 @@ export default function EventTypeDistribution({
       </ResponsiveContainer>
     </div>
   );
-}
+});
+
+export default EventTypeDistribution;

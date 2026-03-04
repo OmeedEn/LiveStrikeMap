@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import {
   AreaChart,
   Area,
@@ -42,7 +42,9 @@ function CustomTooltip({
   );
 }
 
-export default function StrikeTimeline({ range }: StrikeTimelineProps) {
+const StrikeTimeline = memo(function StrikeTimeline({
+  range,
+}: StrikeTimelineProps) {
   const data = useMemo(() => getTimelineData(range), [range]);
 
   if (data.length === 0) {
@@ -107,4 +109,6 @@ export default function StrikeTimeline({ range }: StrikeTimelineProps) {
       </ResponsiveContainer>
     </div>
   );
-}
+});
+
+export default StrikeTimeline;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { getSourceData, type TimeRange } from "@/lib/analytics-queries";
 
 interface SourceReliabilityProps {
@@ -29,7 +29,9 @@ function ConfidenceBar({ value }: { value: number }) {
   );
 }
 
-export default function SourceReliability({ range }: SourceReliabilityProps) {
+const SourceReliability = memo(function SourceReliability({
+  range,
+}: SourceReliabilityProps) {
   const data = useMemo(() => getSourceData(range), [range]);
 
   if (data.length === 0) {
@@ -83,4 +85,6 @@ export default function SourceReliability({ range }: SourceReliabilityProps) {
       </table>
     </div>
   );
-}
+});
+
+export default SourceReliability;
