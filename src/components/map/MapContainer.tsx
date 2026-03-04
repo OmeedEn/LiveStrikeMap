@@ -25,6 +25,10 @@ interface MapContainerProps {
   heatmapVisible?: boolean;
   /** Callback to expose the Leaflet map instance for external navigation. */
   onMapReady?: (_map: L.Map | null) => void;
+  /** Whether the timeline is in replay mode. */
+  isReplayMode?: boolean;
+  /** Current replay cursor time (epoch ms). */
+  replayCurrentTime?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -37,6 +41,8 @@ export default function MapContainerWrapper({
   onEventSelect,
   heatmapVisible = false,
   onMapReady,
+  isReplayMode,
+  replayCurrentTime,
 }: MapContainerProps) {
   return (
     <div className="h-full w-full">
@@ -46,6 +52,8 @@ export default function MapContainerWrapper({
         onEventSelect={onEventSelect}
         heatmapVisible={heatmapVisible}
         onMapReady={onMapReady}
+        isReplayMode={isReplayMode}
+        replayCurrentTime={replayCurrentTime}
       />
     </div>
   );

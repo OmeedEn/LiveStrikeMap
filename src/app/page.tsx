@@ -7,6 +7,7 @@ import { EventFeed, FilterBar } from "@/components/feed";
 import { SituationSummary } from "@/components/dashboard";
 import { InfraPanel } from "@/components/infrastructure";
 import ThreatLevelBanner from "@/components/alerts/ThreatLevelBanner";
+import { NotificationPrompt } from "@/components/alerts";
 import { EventContextProvider, useEventContext } from "@/context/EventContext";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import { useSoundAlerts } from "@/hooks/useSoundAlerts";
@@ -167,6 +168,8 @@ function HomeContent() {
           selectedEvent={selectedEvent}
           onEventSelect={setSelectedEvent}
           heatmapVisible={heatmapActive}
+          isReplayMode={timeline.isReplayMode}
+          replayCurrentTime={timeline.isReplayMode ? timeline.currentTime : undefined}
         />
 
         {/* AI Situation Summary -- floating panel, bottom-left of map */}
@@ -218,6 +221,9 @@ function HomeContent() {
 
       {/* Mobile overlay backdrop */}
       <MobileOverlay isVisible={sidebarOpen} onClose={closeSidebar} />
+
+      {/* Push notification permission prompt (bottom-right corner) */}
+      <NotificationPrompt />
 
       {/* Bottom control bar */}
       <BottomBar

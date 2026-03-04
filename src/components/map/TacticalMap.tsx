@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { ConflictEvent } from "@/types/database";
@@ -230,6 +230,51 @@ function InvalidateSize() {
 }
 
 // ---------------------------------------------------------------------------
+// ReplayAutoPan - gently pans the map to follow the latest event during replay
+// ---------------------------------------------------------------------------
+
+function ReplayAutoPan({
+  events,
+  isReplayMode,
+  replayCurrentTime,
+}: {
+  events: ConflictEvent[];
+  isReplayMode: boolean;
+  replayCurrentTime: number | undefined;
+}) {
+  const map = useMap();
+  const prevCountRef = useRef(events.length);
+
+  useEffect(() => {
+    if (!isReplayMode || replayCurrentTime == null) {
+      prevCountRef.current = events.length;
+      return;
+    }
+
+    // Only pan when new events appear (event count increased)
+    if (events.length > prevCountRef.current && events.length > 0) {
+      // Find the most recent event (last one added during replay)
+      const newest = events.reduce((latest, e) => {
+        const eTime = new Date(e.event_timestamp).getTime();
+        const latestTime = new Date(latest.event_timestamp).getTime();
+        return eTime > latestTime ? e : latest;
+      }, events[0]);
+
+      const pos: [number, number] = [newest.latitude, newest.longitude];
+
+      // Only pan if the event is outside the current viewport
+      if (!map.getBounds().contains(pos)) {
+        map.panTo(pos, { animate: true, duration: 0.8 });
+      }
+    }
+
+    prevCountRef.current = events.length;
+  }, [events, isReplayMode, replayCurrentTime, map]);
+
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Props
 // ---------------------------------------------------------------------------
 
@@ -240,6 +285,10 @@ interface TacticalMapProps {
   heatmapVisible?: boolean;
   /** Callback to expose the Leaflet map instance for external navigation. */
   onMapReady?: (_map: L.Map | null) => void;
+  /** Whether the timeline is in replay mode. */
+  isReplayMode?: boolean;
+  /** Current replay cursor time (epoch ms). */
+  replayCurrentTime?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -252,6 +301,8 @@ export default function TacticalMap({
   onEventSelect,
   heatmapVisible = false,
   onMapReady,
+  isReplayMode = false,
+  replayCurrentTime,
 }: TacticalMapProps) {
   // Extract events that have valid launch_location data for flight path rendering.
   // Each event's launch_location is stored as EWKT: "SRID=4326;POINT(lng lat)"
@@ -325,6 +376,14 @@ export default function TacticalMap({
           events={events}
           selectedEvent={selectedEvent}
           onEventSelect={onEventSelect}
+          replayCurrentTime={isReplayMode ? replayCurrentTime : undefined}
+        />
+
+        {/* Auto-pan to follow newest events during replay */}
+        <ReplayAutoPan
+          events={events}
+          isReplayMode={isReplayMode}
+          replayCurrentTime={replayCurrentTime}
         />
 
         {/* Heatmap overlay (toggled via BottomBar) */}

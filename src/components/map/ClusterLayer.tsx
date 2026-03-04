@@ -81,6 +81,8 @@ interface ClusterLayerProps {
   events: ConflictEvent[];
   selectedEvent: string | null;
   onEventSelect: (_id: string) => void;
+  /** Current replay cursor time (epoch ms) -- forwarded to EventMarker for pop-in animation. */
+  replayCurrentTime?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -126,6 +128,7 @@ export default function ClusterLayer({
   events,
   selectedEvent,
   onEventSelect,
+  replayCurrentTime,
 }: ClusterLayerProps) {
   const [bounds, setBounds] = useState<BBox | null>(null);
   const [zoom, setZoom] = useState(5);
@@ -189,6 +192,7 @@ export default function ClusterLayer({
             event={event}
             isSelected={selectedEvent === event.id}
             onClick={onEventSelect}
+            replayCurrentTime={replayCurrentTime}
           />
         );
       })}
