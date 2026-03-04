@@ -29,6 +29,7 @@
     "use-supercluster": "^1.2.0"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.15.8",
     "@next/bundle-analyzer": "^16.1.6",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
