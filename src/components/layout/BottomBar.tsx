@@ -4,6 +4,7 @@ import {
   TimelineSlider,
   PlaybackControls,
   DateRangePicker,
+  ShareReplayButton,
 } from "@/components/timeline";
 import type { PlaybackSpeed, DatePreset } from "@/hooks/useTimeline";
 import type { ConflictEvent } from "@/types/database";
@@ -183,6 +184,11 @@ export default function BottomBar({
               onTimeChange={timeline.onTimeChange}
               isPlaying={timeline.isPlaying}
             />
+          </div>
+
+          {/* Share replay link — right */}
+          <div className="flex-shrink-0">
+            <ShareReplayButton />
           </div>
         </div>
       )}
