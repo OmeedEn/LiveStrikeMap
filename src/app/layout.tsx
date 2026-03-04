@@ -55,7 +55,7 @@ export const metadata: Metadata = {
       "Real-time OSINT conflict monitoring dashboard with tactical map visualization.",
   },
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://livestrikemap.netlify.app",
+    process.env.NEXT_PUBLIC_SITE_URL || "https://livestrikemap.netlify.app"
   ),
 };
 
