@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useState, useCallback, useEffect } from "react";
 import { TopBar, Sidebar, BottomBar, MobileOverlay } from "@/components/layout";
 import { MapContainer } from "@/components/map";
 import { EventFeed, FilterBar } from "@/components/feed";
@@ -50,45 +50,12 @@ const initialLayers: Layer[] = [
   },
 ];
 
-/**
- * Compute aggregate stats from the live events array.
- */
-function useEventStats() {
-  const { events } = useEventContext();
-
-  return useMemo(() => {
-    const total = events.length;
-    let missiles = 0;
-    let drones = 0;
-    let interceptions = 0;
-
-    for (const e of events) {
-      if (
-        e.event_type === "missile_strike" ||
-        e.event_type === "missile_launch"
-      ) {
-        missiles++;
-      } else if (
-        e.event_type === "drone_strike" ||
-        e.event_type === "drone_launch"
-      ) {
-        drones++;
-      } else if (e.event_type === "interception") {
-        interceptions++;
-      }
-    }
-
-    return { total, missiles, drones, interceptions };
-  }, [events]);
-}
-
 // ---------------------------------------------------------------------------
 // Inner component that consumes EventContext
 // ---------------------------------------------------------------------------
 
 function HomeContent() {
   const { events, isConnected } = useEventContext();
-  const stats = useEventStats();
 
   // ---------------------------------------------------------------------------
   // Event filtering -- applies to BOTH map markers AND feed simultaneously
@@ -140,7 +107,7 @@ function HomeContent() {
   return (
     <div className="h-screen w-screen overflow-hidden bg-tactical-bg">
       {/* Top navigation bar */}
-      <TopBar stats={stats} threatLevel="LOW" isConnected={isConnected} />
+      <TopBar isConnected={isConnected} />
 
       {/* Main content area -- fills space between top bar (48px), bottom bar (56px) */}
       <main
